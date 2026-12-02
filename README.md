@@ -84,5 +84,14 @@ From a working copy, with a Python environment that has the packages used by eac
 
 Large rasters, NetCDF and video are gitignored here. Point `FH_ROOT` at a data checkout (or the private data repository) if it is not laid out next to this code.
 
+
+## GitHub Pages
+
+A static project site and in-browser copy of the 2D and 3D viewers is published from the `docs/` folder:
+
+https://thealch3m1st.github.io/la-flood-hindcast/
+
+That site uses downsampled terrain, reduced buildings, Bell flood frames, and a spatially downsampled North Long Beach run so the deploy stays well under GitHub’s file-size limits. It does not include third-party videos, thumbnails, or post text; report pins still link to the original posts. Rebuild the derived tree with `python scripts/prep_pages.py` after downloading a full viewer export (see the script’s docstring). Landing-page figures are our own stills only.
+
 ## License
 Code: MIT (see LICENSE). Derived report table: CC BY 4.0.
