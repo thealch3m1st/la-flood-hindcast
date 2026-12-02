@@ -1,0 +1,24 @@
+# large data and generated outputs: re-download / regenerate (see README)
+*.tif
+*.tiff
+*.nc
+*.npz
+*.npy
+*.mp4
+*.gif
+*.jpg
+*.jpeg
+*.png
+*.tgz
+*.zip
+data/
+inputs/
+runs/
+results/
+viewer/data/
+social/raw/
+social/media/
+**/__pycache__/
+.venv*/
+.env
+*.secret
