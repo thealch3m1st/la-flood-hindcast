@@ -22,3 +22,9 @@ social/media/
 .venv*/
 .env
 *.secret
+
+# ocean data (re-download with ocean/scripts)
+ocean/**/*.csv
+ocean/**/*.rdb
+ocean/**/*.nc
+*.txt.gz
