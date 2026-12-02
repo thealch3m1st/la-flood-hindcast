@@ -1,0 +1,144 @@
+<!doctype html><html><head><meta charset="utf-8"><title>710 Flood Hindcast – Dec 1–2, 2026</title>
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+html,body{margin:0;height:100%;height:100dvh;font:14px system-ui,sans-serif;overflow:hidden}
+#map{position:absolute;inset:0}
+#side{position:absolute;top:0;right:0;width:400px;max-width:100vw;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;background:rgba(247,247,249,.97);border-left:1px solid #ccc;padding:8px 10px 40px;box-sizing:border-box;z-index:1000;transition:transform .25s}
+#side.closed{transform:translateX(100%)}
+#tog{position:absolute;top:10px;right:410px;z-index:1001;padding:10px 14px;font-size:16px;border-radius:8px;border:1px solid #888;background:#fff;transition:right .25s}
+#side.closed+#tog{right:10px}
+.tabs{display:flex;gap:4px;margin:6px 0}.tabs button{flex:1;padding:10px 4px;font-size:14px;border:1px solid #aaa;background:#eee;border-radius:6px}.tabs button.on{background:#1f5fd6;color:#fff}
+.tab{display:none}.tab.on{display:block}
+select,button{min-height:40px;font-size:14px}input[type=range]{height:32px}input[type=checkbox],input[type=radio]{width:20px;height:20px;vertical-align:middle}
+label{padding:3px 0}.prog{height:8px;background:#ddd;border-radius:4px;overflow:hidden}.prog>div{height:100%;background:#1f5fd6}
+.sc{border:1px solid #ddd;border-radius:6px;padding:5px;margin:4px 0;background:#fff}.sc.running{border-color:#1f5fd6}.sc.done{border-color:#2a2}.sc.failed{border-color:#d22}
+pre{font-size:10px;white-space:pre-wrap;word-break:break-all;margin:3px 0;background:#f0f0f0;padding:3px}
+@media (max-width:700px){#side{top:auto;height:62vh;width:100vw;border-left:0;border-top:1px solid #aaa;border-radius:12px 12px 0 0}
+ #side.closed{transform:translateY(100%)} #tog{top:auto;bottom:calc(62vh + 8px);right:10px} #side.closed+#tog{bottom:20px;right:10px}
+ .leaflet-control-layers{max-height:40vh;overflow:auto} .legend{font-size:10px}}
+h2{font-size:15px;margin:4px 0 8px}h3{font-size:13px;margin:12px 0 4px;border-bottom:1px solid #ddd}
+label{display:block;margin:2px 0}select,input[type=range]{width:100%}table{border-collapse:collapse;width:100%;font-size:11px}
+td,th{border:1px solid #ddd;padding:2px 3px;text-align:left}.hit{background:#c8f7c5}.miss{background:#f7c5c5}.na{color:#888}
+#tlabel{font-weight:600}.legend{background:#fff;padding:6px;border-radius:4px;font-size:11px;line-height:1.3}
+.bar{height:10px;width:160px;display:inline-block;vertical-align:middle}small{color:#555}
+</style></head><body><div id="map"></div><div id="side">
+<h2>I-710 flood hindcast · Dec 1 4 AM – Dec 2 6 AM PST</h2><p style="margin:0 0 8px"><a href="../">← project page</a></p><a href="../3d/" style="display:inline-block;margin:2px 0 6px;padding:6px 12px;border-radius:8px;background:#0b1d33;color:#7fe7ff;text-decoration:none;font-weight:600">▶ 3D mode</a>
+<div class="tabs"><button data-t="tMap" class="on">Map</button><button data-t="tProg">Run progress</button><button data-t="tVal">Validation</button></div>
+<div id="tMap" class="tab on">
+<label>Hot spot <select id="dom"></select></label>
+<label>Scenario <select id="run"></select></label>
+<label><input type="radio" name="mode" value="max" checked> Max depth (whole event)</label>
+<label><input type="radio" name="mode" value="time"> Depth at time (slider)</label>
+<label>Time <span id="tlabel"></span><input type="range" id="t" min="0" max="104" value="52"></label>
+<button id="play">▶ play</button>
+<label>Flood depth opacity <input type="range" id="op" min="0" max="100" value="85"></label>
+<h3>Layers</h3><div id="lay"></div>
+<label>Rain source <select id="rsrc"><option value="mrms">MRMS (observed, used by solver)</option><option value="hrrr">HRRR 2026-11-30 18Z (forecast)</option></select></label>
+<label>Rain opacity <input type="range" id="rop" min="0" max="100" value="55"></label>
+<div id="nores" style="display:none;background:#fff3cd;padding:6px;border-radius:6px;margin:6px 0">No solver results for this hot spot yet. Showing inputs: terrain, drains, report points, rain. See <b>Run progress</b>.</div>
+</div><div id="tVal" class="tab"><h3>Run summary</h3><div id="sum"></div>
+<h3>Named events</h3><div id="named"></div>
+<h3>Validation: report points (this scenario)</h3><div id="score"></div>
+<h3>All scenarios (hits / points)</h3><div id="allsc"></div>
+</div><div id="tProg" class="tab"><div id="prog">loading…</div></div>
+<p><small>Local-inertial 2-D solver on 2 m 3DEP lidar DEM; LACDPW catch basins (tier 2) or uniform 12.7 mm/h sink (tier 1); lumped freeway pump sump. Hit = ≥0.10 m within report radius by report time + 30 min. Bare earth, no buildings; channels as empty terrain. See README for assumptions.</small></p>
+</div><button id="tog">☰ Panel</button>
+<script>
+const map=L.map('map',{preferCanvas:true,tap:true});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.tab').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on')});
+document.getElementById('tog').onclick=()=>{document.getElementById('side').classList.toggle('closed');setTimeout(()=>map.invalidateSize(),300)};
+if(innerWidth<=700)document.getElementById('side').classList.add('closed');
+const fmtS=s=>s==null?'—':s<90?Math.round(s)+' s':s<5400?(s/60).toFixed(1)+' min':(s/3600).toFixed(1)+' h';
+async function pollStatus(){try{const S=await (await fetch('data/status.json?'+Date.now())).json();
+ const g=S.gpu||{};let h=`<small>updated ${new Date(S.updated_utc).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles'})} PST · published snapshot</small><br>${S.note?S.note+'<br>':''}Storm window: ${S.storm_window}<br>`;
+ const n=S.scenarios.filter(x=>x.status=='done').length;h+=`<b>${n} / ${S.scenarios.length}</b> scenarios done${S.all_done?' · ALL DONE':''}`;
+ S.scenarios.forEach(x=>{h+=`<div class="sc ${x.status}"><b>${x.name}</b> — ${x.status.toUpperCase()}<div class="prog"><div style="width:${x.pct||0}%"></div></div>`+
+  `sim ${x.sim_h!=null?(+x.sim_h).toFixed(2):'0'} / 26 h (${x.pct||0}%)${x.sim_time_pst?' · at '+x.sim_time_pst:''} · wall ${fmtS(x.wall_s)}${x.eta_s!=null?' · ETA '+fmtS(x.eta_s):''}${x.hmax_m!=null?' · hmax '+x.hmax_m+' m, dt '+x.dt_s+' s':''}${x.mass_error_m3!=null?' · mass err '+x.mass_error_m3+' m³':''}`+
+  (x.status=='running'||x.status=='failed'?`<pre>${(x.log_tail||[]).join('\n')}</pre>`:'')+'</div>'});
+ if(S.triton)h+=`<div class="sc"><b>TRITON cross-check</b> — ${S.triton.status||""}</div>`;
+ document.getElementById('prog').innerHTML=h;}catch(e){document.getElementById('prog').textContent='status unavailable: '+e}}
+pollStatus();
+const base={"Street (OSM)":L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'}),
+ "Satellite (Esri World Imagery)":L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Esri, Maxar, Earthstar'}),
+ "Topographic (Esri World Topo)":L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Esri'}),
+ "Light (Carto)":L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OSM © CARTO'})};
+base["Street (OSM)"].addTo(map);
+["hill","contour","rain","drain","depth","pts"].forEach((p,i)=>{map.createPane(p).style.zIndex=300+i*20});
+const ctl=L.control.layers(base,{},{collapsed:innerWidth<=700,position:'topleft'}).addTo(map);
+let IDX,SC,REP,WARN,D,cur={},drains={},timer=null;
+const $=id=>document.getElementById(id);
+const fmtPST=iso=>{const d=new Date(iso);return d.toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PST'};
+function legend(){const l=L.control({position:'bottomleft'});l.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML=
+ '<b>Depth (m, log)</b><br><span class="bar" style="background:linear-gradient(90deg,#c6f0ff,#4fb3ff,#1f5fd6,#3a1fa8,#8a0a8a,#ff2a6d)"></span><br>0.05 · 0.15 · 0.5 · 2+<br>'+
+ '<b>Rain (mm/h)</b><br><span class="bar" style="background:linear-gradient(90deg,#bfefff,#3ad13a,#ffe600,#ff8c00,#e00000,#c000c0)"></span><br>0.5 · 10 · 20 · 30 · 50<br>'+
+ '<b>Drains</b>: <span style="color:#7a3b00">━ mains</span> <span style="color:#c27c2c">─ laterals</span> <span style="color:#0060ff">━ channels</span> · catch basin ● · pump ■<br><b>Reports</b>: <span style="color:green">●</span> hit <span style="color:red">●</span> miss <span style="color:#888">●</span> outside window';return d};l.addTo(map)}
+legend();
+const sizeW=p=>{const d=+(p.DIAMETER_HEIGHT||0),w=+(p.WIDTH||0);const s=Math.max(d,w);return s?Math.min(6,0.6+s/40):0.8};
+function drainLayers(gj){const g={mains:[],laterals:[],channels:[],basins:[],pumps:[],outlets:[]};gj.features.forEach(f=>g[f.properties.layer].push(f));
+ const pop=f=>Object.entries(f.properties).filter(([k])=>k!='layer').map(([k,v])=>`<b>${k}</b>: ${v}`).join('<br>')+(f.properties.DIAMETER_HEIGHT?'<br><small>(diameter/height in inches)</small>':'');
+ const line=(fs,c,mult,dash)=>L.geoJSON({type:'FeatureCollection',features:fs},{pane:'drain',style:f=>({color:c,weight:sizeW(f.properties)*mult,opacity:.85,dashArray:dash}),onEachFeature:(f,l)=>l.bindPopup(pop(f))});
+ return {"Storm drain mains (LACDPW, width ∝ size)":line(g.mains,'#7a3b00',1),"Storm drain laterals":line(g.laterals,'#c27c2c',.5),
+  "Open channels (LACDPW)":L.geoJSON({type:'FeatureCollection',features:g.channels},{pane:'drain',style:f=>({color:'#0060ff',weight:Math.min(8,1.5+(+(f.properties.WIDTH||0))/25),opacity:.6}),onEachFeature:(f,l)=>l.bindPopup(pop(f))}),
+  "Catch basins (size ∝ width)":L.geoJSON({type:'FeatureCollection',features:g.basins},{pane:'drain',pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:Math.min(7,2+(+(f.properties.WIDTH||7))/6),color:'#333',weight:.5,fillColor:'#ffcc00',fillOpacity:.9}),onEachFeature:(f,l)=>l.bindPopup('Catch basin<br>'+pop(f))}),
+  "Pump stations":L.geoJSON({type:'FeatureCollection',features:g.pumps},{pane:'drain',pointToLayer:(f,ll)=>L.marker(ll,{icon:L.divIcon({html:'<div style="width:12px;height:12px;background:#d00;border:2px solid #fff"></div>',className:''})}),onEachFeature:(f,l)=>l.bindPopup('Pump station<br>'+pop(f))}),
+  "Inlets/outlets":L.geoJSON({type:'FeatureCollection',features:g.outlets},{pane:'drain',pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:3,color:'#06c',fillOpacity:1}),onEachFeature:(f,l)=>l.bindPopup(pop(f))})}}
+const ov={}; const lay=$('lay');
+function addOv(name,layer,on){ov[name]={layer,on};}
+function renderLayerChecks(){lay.innerHTML='';Object.entries(ov).forEach(([n,o])=>{const id='c'+btoa(unescape(encodeURIComponent(n))).replace(/=/g,'');lay.insertAdjacentHTML('beforeend',`<label><input type="checkbox" id="${id}" ${o.on?'checked':''}> ${n}</label>`);
+ $(id).onchange=e=>{o.on=e.target.checked;sync()}})}
+function sync(){Object.values(ov).forEach(o=>{if(o.layer){if(o.on&&!map.hasLayer(o.layer))o.layer.addTo(map);if(!o.on&&map.hasLayer(o.layer))map.removeLayer(o.layer)}})}
+function key(){return $('run').value}
+function runInfo(){return D.runs[key()]||null}
+function scoreRows(){return SC.points.filter(r=>r.run==key())}
+async function loadDomain(){
+ Object.values(ov).forEach(o=>o.layer&&map.removeLayer(o.layer));for(const k in ov)delete ov[k];
+ const dk=$('dom').value;D=IDX.domains[dk];
+ const runs=Object.keys(D.runs).sort((a,b)=>(a.includes('_t2_p50_mrms')?-1:0)-(b.includes('_t2_p50_mrms')?-1:0)||a.localeCompare(b));
+ $('nores').style.display=runs.length?'none':'block';$('run').innerHTML=runs.length?'':'<option value="">(no results yet)</option>';$('run').innerHTML+=runs.map(r=>{const a=D.runs[r].args;return `<option value="${r}">${a.tier==0?'no drains':'drain tier '+a.tier} · pumps ${Math.round(a.pump*100)}% · ${a.rain.toUpperCase()}</option>`}).join('');
+ const b=L.latLngBounds(D.hillshade.bounds);map.fitBounds(b,innerWidth>700?{paddingBottomRight:[400,0]}:{paddingBottomRight:[0,Math.round(innerHeight*0.62)]});
+ addOv('Hillshade (from 2 m DEM)',L.imageOverlay(D.hillshade.url,D.hillshade.bounds,{pane:'hill',opacity:.55}),true);
+ const cg=await (await fetch(D.contours.url)).json();
+ addOv('Contours (1 m, bold every 5 m)',L.geoJSON(cg,{pane:'contour',style:f=>({color:'#6b4a2b',weight:f.properties.index?1.4:.5,opacity:.8}),onEachFeature:(f,l)=>l.bindTooltip(f.properties.elev_m+' m')}),false);
+ if(!drains[dk])drains[dk]=await (await fetch(`static/${dk}_drains.geojson`)).json();
+ const dl=drainLayers(drains[dk]);Object.entries(dl).forEach(([n,l],i)=>addOv(n,l,i<3||n.startsWith('Pump')));
+ addOv('Rain (MRMS/HRRR, 15-min)',null,!Object.keys(D.runs).length); addOv('NWS warning polygons',L.geoJSON(WARN,{pane:'hill',style:{color:'#ff7f00',weight:2,fillOpacity:.04},onEachFeature:(f,l)=>{const p=f.properties;l.bindPopup(Object.entries(p).slice(0,10).map(([k,v])=>`<b>${k}</b>: ${v}`).join('<br>'))}}),true);
+ addOv('Flood depth',null,true); addOv('Report points',null,true);
+ renderLayerChecks(); loadRun();}
+function loadRun(){
+ const R=runInfo(); $('t').max=R?R.frames.urls.length-1:(D.rain_mrms?D.rain_mrms.urls.length-1:103); drawDepth(); drawRain(); drawPts(); drawScore(); sync();}
+function drawDepth(){const R=runInfo(),o=ov['Flood depth'];if(o.layer)map.removeLayer(o.layer);o.layer=null;
+ if(!R){$('tlabel').textContent=D.rain_mrms?fmtPST(D.rain_mrms.times[+$('t').value]):'';return}
+ const mode=document.querySelector('input[name=mode]:checked').value,k=+$('t').value;
+ $('tlabel').textContent=fmtPST(R.frames.times[k]);
+ o.layer=mode=='max'?L.imageOverlay(R.max.url,R.max.bounds,{pane:'depth',opacity:$('op').value/100}):L.imageOverlay(R.frames.urls[k],R.frames.bounds,{pane:'depth',opacity:$('op').value/100});sync();}
+function drawRain(){const o=ov['Rain (MRMS/HRRR, 15-min)'],src=D['rain_'+$('rsrc').value]||D.rain_mrms;if(o.layer)map.removeLayer(o.layer);const k=Math.min(+$('t').value,src.urls.length-1);
+ o.layer=L.imageOverlay(src.urls[k],src.bounds,{pane:'hill',opacity:$('rop').value/100});sync();}
+function drawPts(){const o=ov['Report points'];if(o.layer)map.removeLayer(o.layer);const g=L.layerGroup();
+ const rows=scoreRows();
+ REP.features.forEach(f=>{const p=f.properties,c=f.geometry.coordinates;const r=rows.find(x=>x.report_id==p.report_id);
+  const col=r?(r.hit?'green':'red'):'#888';const ll=[c[1],c[0]];
+  const html=`<b>${p.location_text||''}</b><br>${p.time_pst||''} <small>(${p.time_utc||''})</small><br>${p.report_kind||p.source||''} · location confidence: <b>${p.location_confidence||'?'}</b> (±${p.location_uncertainty_m||'?'} m)<br>${p.water_depth_est?'depth est: '+p.water_depth_est+'<br>':''}<a href="${p.url}" target="_blank">open report ↗</a>`+
+   (r?`<hr><b>Sim (${key()})</b>: max ${r.sim_max_depth_by_report_m} m by report+30 min; at report ${r.sim_depth_at_report_m} m; first ≥10 cm ${r.sim_first10cm_pst||'never'} → <b>${r.hit?'HIT':'MISS'}</b>${r.after_sim_end?' (report after sim end)':''}`:'<hr><small>outside this hot-spot domain / not validated here</small>');
+  L.circleMarker(ll,{pane:'pts',radius:7,color:'#000',weight:1,fillColor:col,fillOpacity:.95}).bindPopup(html).addTo(g);
+  if(r)L.circle(ll,{pane:'pts',radius:r.radius_m,color:col,weight:1,dashArray:'4',fill:false}).addTo(g);});
+ o.layer=g;sync();}
+function drawScore(){const R=runInfo(),rows=scoreRows();if(!R){$('sum').innerHTML='no results yet';$('named').innerHTML='';$('score').innerHTML='';}else{
+ $('sum').innerHTML=`Max depth ${R.max_depth_m.toFixed(2)} m · area ≥10 cm ${R.area_ge10cm_ha.toFixed(1)} ha (freeway ${R.freeway_area_ge10cm_ha.toFixed(1)} ha)<br>Rain in ${Math.round(R.mass.vol_rain_m3).toLocaleString()} m³ · drains ${Math.round(R.mass.vol_drain_m3).toLocaleString()} · pumps ${Math.round(R.mass.vol_pump_m3).toLocaleString()} · edge out ${Math.round(R.mass.vol_boundary_out_m3).toLocaleString()} · mass err ${R.mass.mass_error_m3.toFixed(1)} m³<br>GPU wall ${(R.wall_s/60).toFixed(1)} min, ${R.steps.toLocaleString()} steps`;
+ $('named').innerHTML=(R.named||[]).map(e=>`<div class="${e.hit?'hit':'miss'}"><b>${e.event}</b> @ ${e.event_time_pst}: sim ${e.sim_depth_at_event_m} m (wet frac ${e.sim_wetfrac_at_event}); first ≥10 cm ${e.sim_first10cm_pst||'never'}${e.lead_min!=null?' (lead '+e.lead_min+' min)':''} → ${e.hit?'HIT':'MISS'}</div>`).join('')||'<span class="na">none in this domain</span>';
+ $('score').innerHTML='<table><tr><th>report</th><th>time</th><th>max by t+30 (m)</th><th>first ≥10cm</th><th></th></tr>'+rows.map(r=>`<tr class="${r.hit?'hit':'miss'}"><td><a href="${r.url}" target="_blank">${r.loc.slice(0,38)}</a> <small>${r.conf}</small></td><td>${r.report_time_pst}</td><td>${r.sim_max_depth_by_report_m}</td><td>${r.sim_first10cm_pst||'—'}</td><td>${r.hit?'HIT':'MISS'}</td></tr>`).join('')+'</table>';}
+ const by={};SC.points.forEach(r=>{by[r.run]=by[r.run]||[0,0];by[r.run][1]++;if(r.hit)by[r.run][0]++});
+ $('allsc').innerHTML='<table>'+Object.entries(by).sort().map(([k,v])=>`<tr><td>${k}</td><td>${v[0]} / ${v[1]}</td></tr>`).join('')+'</table>';}
+$('dom').onchange=loadDomain;$('run').onchange=loadRun;$('t').oninput=()=>{drawDepth();drawRain()};$('rsrc').onchange=drawRain;
+document.querySelectorAll('input[name=mode]').forEach(e=>e.onchange=drawDepth);
+$('op').oninput=()=>{const l=ov['Flood depth'].layer;l&&l.setOpacity($('op').value/100)};$('rop').oninput=()=>{const l=ov['Rain (MRMS/HRRR, 15-min)'].layer;l&&l.setOpacity($('rop').value/100)};
+$('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ play';return}
+ document.querySelector('input[name=mode][value=time]').checked=true;$('play').textContent='⏸ pause';
+ timer=setInterval(()=>{const t=$('t');t.value=(+t.value+1)%(+t.max+1);drawDepth();drawRain()},350)};
+(async()=>{const j=async(u,d)=>{try{const r=await fetch(u+'?'+Date.now());return r.ok?await r.json():d}catch(e){return d}};IDX=await j('data/index.json',{domains:{}});SC=await j('data/scorecard.json',{points:[],named:[]});
+ REP=await j('static/flood_reports.geojson',{type:'FeatureCollection',features:[]});WARN=await j('static/nws_warnings.geojson',{type:'FeatureCollection',features:[]});
+ if(!Object.keys(IDX.domains).length){$('nores').style.display='block';$('nores').textContent='Preparing map layers… reload in a minute.';const dm=await j('static/domains.json',{});const b=Object.values(dm).map(x=>x.bbox);if(b.length)map.fitBounds([[Math.min(...b.map(x=>x[1])),Math.min(...b.map(x=>x[0]))],[Math.max(...b.map(x=>x[3])),Math.max(...b.map(x=>x[2]))]]);L.geoJSON(REP,{pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:7,color:'#000',weight:1,fillColor:'#888',fillOpacity:.9})}).bindPopup(l=>`<b>${l.feature.properties.location_text}</b><br>${l.feature.properties.time_pst}<br><a href="${l.feature.properties.url}" target="_blank">open ↗</a>`).addTo(map);return}
+ $('dom').innerHTML=Object.keys(IDX.domains).filter(k=>IDX.domains[k].hillshade).map(k=>`<option value="${k}">${IDX.domains[k].name}</option>`).join('');loadDomain();})();
+</script></body></html>

@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>LA flood hindcast · 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,">
+<style>
+:root{--g:rgba(12,18,30,.62);--b:rgba(160,200,255,.22);--t:#e9f1ff;--a:#4ff0ff;--w:#ffb454}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#05070c;color:var(--t);font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#ov{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.ov{position:absolute;left:0;top:0;will-change:transform;transform-origin:50% 100%}
+.pin{pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.pin .bub{width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:#1b2a44 center/cover;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 2px 14px rgba(0,0,0,.6),0 0 18px rgba(79,240,255,.45);transition:transform .15s}
+.pin:hover .bub{transform:scale(1.15)}.pin .bub img{width:100%;height:100%;object-fit:cover}
+.pin .tag{margin-top:2px;font-size:10px;background:rgba(0,0,0,.6);padding:0 5px;border-radius:6px;color:#cde}
+.pin .stem{order:3;width:2px;height:26px;background:linear-gradient(#fff,rgba(255,255,255,0))}.pin .tag{order:2}.pin .bub{order:1}
+.pin.future{opacity:.45;filter:grayscale(.8)}.pin.fresh .bub{border-color:var(--w);box-shadow:0 0 0 0 rgba(255,180,84,.9),0 0 22px rgba(255,180,84,.8);animation:pulse 1.6s infinite}
+.pin.conf-low .bub{border-style:dashed}
+@keyframes pulse{70%{box-shadow:0 0 0 18px rgba(255,180,84,0),0 0 22px rgba(255,180,84,.8)}100%{box-shadow:0 0 0 0 rgba(255,180,84,0)}}
+.basin,.sump,.place{pointer-events:none;background:var(--g);border:1px solid var(--b);backdrop-filter:blur(6px);padding:3px 8px;border-radius:8px;white-space:nowrap;text-align:center}
+.basin b,.sump b,.place b{display:block;font-size:12px}.basin .vol{display:block;color:var(--a);font-size:11px}.basin i{font-size:9px;color:var(--w);font-style:normal;text-transform:uppercase;letter-spacing:.06em}
+.sump .dep{color:var(--a);font-size:11px}.sump::after,.basin::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:18px;background:rgba(255,255,255,.5)}
+.place{background:rgba(0,0,0,.35);font-weight:400;font-size:11px;opacity:.9}
+.glass{background:var(--g);border:1px solid var(--b);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px}
+#top{position:fixed;left:12px;top:12px;padding:8px 12px;max-width:min(520px,calc(100vw - 80px))}
+#top h1{margin:0;font-size:15px;font-weight:650;letter-spacing:.01em}#top small{color:#9fb4d4}#top a{color:var(--a);text-decoration:none;margin-left:8px}
+.chips{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px}.chip{font-size:10px;padding:1px 7px;border-radius:9px;border:1px solid var(--b);color:#bcd}.chip.warn{color:var(--w);border-color:rgba(255,180,84,.5)}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(900px,calc(100vw - 24px));padding:10px 14px 8px}
+#bar .row{display:flex;align-items:center;gap:10px}#bar button{background:rgba(255,255,255,.08);border:1px solid var(--b);color:var(--t);border-radius:9px;padding:6px 11px;font:inherit;cursor:pointer;min-height:34px}
+#bar button.on,#side button.on{background:rgba(79,240,255,.2);border-color:var(--a)}#play{width:48px;font-size:15px}
+#tlabel{font-weight:650;min-width:150px;font-size:14px}#rainnow{color:#9cc4ff;margin-left:auto;font-size:12px}
+.sl{position:relative;margin-top:4px}#chart{position:absolute;left:0;right:0;bottom:12px;height:34px;width:100%;pointer-events:none;opacity:.9}
+#slider{width:100%;margin:0;height:34px;accent-color:#4ff0ff;position:relative;z-index:2;padding-top:30px;background:transparent}#cursor{position:absolute;bottom:12px;top:0;width:1px;background:rgba(255,255,255,.35);pointer-events:none;z-index:1}
+#side{position:fixed;left:12px;bottom:112px;display:flex;flex-direction:column;gap:5px;padding:8px}#side button{background:rgba(255,255,255,.07);border:1px solid var(--b);color:var(--t);border-radius:9px;padding:5px 10px;font:inherit;cursor:pointer;text-align:left;min-height:32px}
+#side .h{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#8ea6c9;margin:2px 2px 0}
+#panel{position:fixed;right:12px;top:12px;width:272px;max-height:calc(100vh - 130px);overflow:auto;padding:10px 12px}#panel h3{margin:8px 0 3px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8ea6c9}
+#panel label{display:flex;gap:8px;align-items:center;padding:3px 0}#panel input[type=checkbox]{width:17px;height:17px;accent-color:#4ff0ff}#panel select{width:100%;background:#0d1626;color:var(--t);border:1px solid var(--b);border-radius:7px;padding:5px}
+#panel .small{font-size:11px;color:#9fb4d4}.warn{color:var(--w)}#panel summary{cursor:pointer;margin-top:8px;color:#8ea6c9;font-size:11px;text-transform:uppercase;letter-spacing:.08em}#panel .leg{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:4px 0}
+#menu{position:fixed;right:12px;top:12px;z-index:30;display:none;width:44px;height:44px;border-radius:12px;font-size:20px;color:#fff}
+#card{position:fixed;right:12px;bottom:112px;width:300px;max-height:60vh;overflow:auto;padding:10px;display:none}#card.on{display:block}#card img,#card video{width:100%;border-radius:9px;margin-bottom:6px;max-height:220px;object-fit:cover;background:#000}
+#card .ct{font-size:13px}#card .cs{font-size:12px;margin-top:3px;color:#cfe}#card .dim{color:#8ea6c9}#card a{color:var(--a)}#cardx{position:absolute;right:8px;top:4px;background:none;border:0;color:#fff;font-size:22px;cursor:pointer;z-index:2}
+#fps{position:fixed;left:12px;top:78px;font:11px ui-monospace,monospace;color:#9fb4d4;display:none;background:rgba(0,0,0,.4);padding:2px 6px;border-radius:6px}#fps.on{display:block}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#12203a,#05070c);z-index:100;transition:opacity .8s}#loading.done{opacity:0;pointer-events:none}
+#loading .ring{width:46px;height:46px;border-radius:50%;border:3px solid rgba(79,240,255,.2);border-top-color:var(--a);animation:sp 1s linear infinite;margin-bottom:14px}@keyframes sp{to{transform:rotate(360deg)}}
+body.hideui #top,body.hideui #bar,body.hideui #side,body.hideui #panel,body.hideui #card,body.hideui #menu,body.hideui #fps{display:none}
+body.phone #panel{display:none;left:8px;right:8px;top:62px;width:auto;max-height:50vh}body.phone #panel.open{display:block}body.phone #menu{display:block}
+body.phone #top{left:8px;top:8px;right:60px;max-width:none;padding:6px 10px}body.phone #top .chips{display:none}body.phone #bar{bottom:8px;width:calc(100vw - 16px);padding:8px 10px 6px}body.phone #tlabel{min-width:0;font-size:12px}
+body.phone #side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;left:8px;right:8px;bottom:104px;padding:5px;max-width:calc(100vw - 16px)}body.phone #side .h{display:none}body.phone #side button{white-space:nowrap}
+body.phone [data-speed]{display:none}body.phone #card{left:8px;right:8px;width:auto;bottom:150px;max-height:40vh}body.phone .pin .bub{width:36px;height:36px}
+</style></head><body>
+<canvas id="gl" tabindex="0"></canvas><div id="ov"></div>
+<div id="top" class="glass"><h1>LA storm hindcast · 3D <a href="../">project</a> · <a href="../map/">2D map</a></h1><small>Nov 30 – Dec 2, 2026 · lidar terrain · hot-spot flood solver</small>
+ <div class="chips"><span class="chip">NAIP imagery</span><span class="chip">Overture/OSM buildings</span><span class="chip warn" id="chipBasin">basin levels illustrative</span><span class="chip warn" id="chipFlow">flow = derived</span></div></div>
+<div id="fps"></div>
+<div id="side" class="glass"><div class="h">Fly</div>
+ <button data-fly="i710">I-710 flyover</button><button data-fly="river">LA River flyover</button><button data-fly="sepulveda">Sepulveda Basin</button><button data-fly="hansen">Hansen Basin</button><button data-fly="whittier">Whittier Narrows</button><button data-fly="santafe">Santa Fe Basin</button><button data-fly="bell">Bell / 710 orbit</button>
+ <button id="tour">▶ Auto tour</button><button id="cine">Cinematic drift</button><button id="home">Reset view</button></div>
+<button id="menu" class="glass">☰</button>
+<div id="panel" class="glass"><h3>Scenario</h3><select id="runsel"></select><div class="small" id="simstat" style="margin-top:4px"></div>
+ <h3>Layers</h3><label><input type="checkbox" data-layer="water">Flood water (solver)</label><label><input type="checkbox" data-layer="flow">Flow trails</label><label><input type="checkbox" data-layer="chan">Channels · gauge stage</label><label><input type="checkbox" data-layer="basin">Basins (illustrative)</label><label><input type="checkbox" data-layer="bld">3D buildings</label><label><input type="checkbox" data-layer="rain">Rain (MRMS)</label><label><input type="checkbox" data-layer="pins">Flood-report pins</label><label><input type="checkbox" data-layer="labels">Labels</label><label><input type="checkbox" data-layer="bloom">Glow / bloom</label>
+ <h3>Water depth</h3><div class="leg"><i style="flex:1;background:#6b9a8f"></i><i style="flex:1;background:#145f85"></i><i style="flex:1;background:#08296f"></i><i style="flex:1;background:#1f0a4d"></i></div><div class="small">0 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.35 m &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 m &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.6 m+</div>
+ <h3>Channel stage (gauge ÷ depth)</h3><div class="leg"><i style="flex:1;background:#14a0c8"></i><i style="flex:1;background:#f2d933"></i><i style="flex:1;background:#ff8019"></i><i style="flex:1;background:#ff1f33"></i></div>
+ <details><summary>Controls &amp; data notes</summary><h3>Controls</h3><div class="small">Drag orbit · right-drag/shift pan · wheel zoom · WASD/QE move · Space play · H hide UI · F fps. Click a pin to fly there. Phone: one finger orbit, two fingers zoom/pan.</div>
+ <h3>Data notes</h3><div class="small">Water, depth and the Bell/NLB flow come from the local-inertial solver on 2 m lidar. Flow vectors are derived from the water-surface slope until solver velocities exist. Basin fill and capacities are placeholders. Buildings: OpenStreetMap contributors (heights estimated). Imagery: USGS NAIP. Rain: NOAA MRMS.</div></details></div>
+<div id="card" class="glass"></div>
+<div id="bar" class="glass"><div class="row"><button id="play">▶</button><span id="tlabel"></span><button data-speed="300">300×</button><button data-speed="900" class="on">900×</button><button data-speed="3600">3600×</button><span id="rainnow"></span></div>
+ <div class="sl"><canvas id="chart"></canvas><div id="cursor"></div><input id="slider" type="range" min="0" max="26" step="0.0625" value="11" aria-label="time"></div></div>
+<div id="loading"><div class="ring"></div><div id="loadmsg">Starting…</div></div>
+<script type="module" src="app.js"></script></body></html>
