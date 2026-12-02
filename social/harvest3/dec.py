@@ -1,0 +1,23 @@
+D={}
+def p(i,lat,lon,conf,why,depth='unknown',flow='',cap=''): D[i]=dict(lat=lat,lon=lon,conf=conf,why=why,depth=depth,flow=flow,cap=cap)
+def u(i,why,depth='unknown',flow='',cap=''): D[i]=dict(lat=None,lon=None,conf='unplaced',why=why,depth=depth,flow=flow,cap=cap)
+def x(i,why='not flood media / out of scope'): D[i]=dict(drop=why)
+
+# sheets 0-2
+for i in (0,3,4,8,9,10,13,14,17,19,20,21,22,23,24,26,34,35): x(i)
+u(2,"ABC7 live-stream frame: car through standing water; no signs/landmarks visible",'0.1-0.3m')
+p(1,33.9408,-117.2800,'med',"CHP incident-log screenshot: SR-60 W @ Pigeon Pass Rd onramp 'roadway flooding', lat/lon printed in screenshot (33.94xxxx,-117.28xxxx); screenshot, not scene video",'unknown','','2026-12-01 ~01:40 PST (log time 01:40)')
+p(5,34.2805,-119.2945,'low',"Text: Ventura Ave, Ventura city (night, water to knee on cars); city-level only (Ventura Co., neighbor)",'0.3-0.6m','')
+u(7,"Text says Ventura CA only; night street scene, stalled cars pushed through deep water; Ventura Co. (neighbor); no street signs readable",'0.3-0.6m')
+p(6,34.25064,-118.33267,'high',"LAFD alert screenshot gives 9200 W Wentworth St, Sunland with printed coordinates 34°15'02.3\"N 118°19'57.6\"W (semi off WB I-210 into Tujunga Wash)",'n/a','', '2026-12-01 ~01:43 PST')
+for i,c in ((11,'med'),(12,'med'),(18,'med')): p(i,34.25064,-118.33267,c,"Same incident: semi off WB I-210 into Tujunga Wash, Sunland (ABC7/CBS LA lower-third 'SUNLAND LOS ANGELES'; text cites Sunland Blvd/Wentworth); coords from LAFD alert (see #6)",'n/a','toward Tujunga Wash (SE/S)','2026-12-01 ~01:43-04:00 PST')
+p(15,34.2805,-119.2945,'low',"Text: Ventura hotel, floodwater on hallway floor (indoor); city-level only",'0.1-0.3m')
+p(16,33.7701,-118.1937,'low',"Text: 'Long Beach'; night street scene, palm trees, standing water; no readable signs (aggregator repost of 11 near-identical copies)",'0.1-0.3m')
+p(25,34.3917,-118.5426,'low',"KTLA: people trapped on island in Santa Clara River, Santa Clarita (night); city-level; river location unknown",'n/a','river flow')
+u(27,"LA County Fire copter water-rescue clip; text says route along LA River from Long Beach upstream, person last seen not stated",'n/a')
+u(28,"Underpass flooding w/ freeway signs, but poster says it was the earlier storm 'two weeks ago' on a Wednesday - not this storm",'0.3-0.6m')
+u(29,"'Flash flooding on an LA street' (aggregator CamsAhead, 'LA at this moment' overlay); fast-flowing water across intersection, pickup in foreground; no readable signs",'0.3-0.6m','across road')
+p(30,34.1491,-118.3965,'low',"Text: LAFD river rescue in Studio City (LA River), construction worker saw man in river; video by @jpetramala; point = LA River at Studio City (approx)",'n/a','river downstream (E/SE)','2026-12-01 ~07:50 PST')
+p(31,34.1427,-118.7609,'low',"Same viral clip posted with conflicting places: 'Santa Monica' (Apex_Intel24 16:26Z) vs 'Lindero Dr & Thousand Oaks Blvd' (TaraBull 18:17Z; KTLA 17:15Z reports rescues there). Placed at Lindero/Thousand Oaks Blvd, Agoura Hills per KTLA; unresolved",'0.3-0.6m','across street, left to right')
+p(32,34.1868,-118.4058,'high',"Tujunga Wash channel with the Great Wall of LA mural wall visible; text names it (SfvScanner, 8:15am)",'channel full (bank-full)','S (toward LA River)','2026-12-01 08:15 PST')
+u(33,"Photo: workers over fast creek/channel w/ hose under road bridge; no location in post",'n/a')
