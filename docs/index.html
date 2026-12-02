@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LA flood hindcast · Dec 1–2, 2026</title>
+<meta name="description" content="A physics-based hindcast of the December 1–2, 2026 Los Angeles storm, focused on flooding of I-710 in Bell and North Long Beach.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand mono" href="./">LA flood hindcast</a>
+  <nav>
+    <a href="3d/">3D viewer</a>
+    <a href="map/">2D map</a>
+    <a href="#storm">The storm</a>
+    <a href="#methods">Methods</a>
+    <a href="#data">Data</a>
+    <a href="https://github.com/thealch3m1st/la-flood-hindcast">Code</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="kicker">December 1–2, 2026 · Los Angeles</p>
+    <h1>What the water did on the 710</h1>
+    <p class="lede">A GPU hindcast of the late-autumn storm that put floodwater on I-710 in Bell and North Long Beach, built from 2&nbsp;m lidar, observed radar rain, and the county storm-drain inventory. This is a reconstruction, not a forecast, and the basin-wide run is still in progress.</p>
+    <div class="cta">
+      <a class="btn" href="3d/">Open the 3D viewer</a>
+      <a class="btn alt" href="map/">Open the 2D map</a>
+      <a class="btn alt" href="https://github.com/thealch3m1st/la-flood-hindcast">Source on GitHub</a>
+    </div>
+    <figure class="herofig">
+      <img src="assets/3d-overview.jpg" alt="3D view of the Los Angeles basin looking inland from the coast, with the hindcast viewer controls">
+      <figcaption>The 3D viewer: USGS 3DEP terrain, NAIP imagery, and the I-710 corridor. Basin fill is still illustrative until the LA-wide solver run lands.</figcaption>
+    </figure>
+  </section>
+
+  <section id="storm">
+    <h2>The storm</h2>
+    <p>From 4:00&nbsp;AM PST on December 1 through 6:00&nbsp;AM on December 2, a 26-hour burst of rain moved across the lower Los Angeles River and the I-710 corridor. Observed MRMS radar, airport gauges, and river stage all show the same shape: a relatively modest start, a hard evening peak, and a second pulse after midnight.</p>
+    <p>By late evening, CHP and Caltrans were closing lanes on the 710. The two places this project treats in full 2-metre detail are the freeway sump and arterial approaches at <b>Bell</b> (Firestone / Gage / Atlantic) and the longer depressed reach through <b>North Long Beach</b>. Flood-report pins on the maps are geotagged public posts; the original videos and photos stay with their authors, and the pins link out rather than rehosting them.</p>
+    <figure class="shot">
+      <img src="assets/timeline-corridor.jpg" alt="Three-panel chart of corridor-mean MRMS rain versus HRRR forecasts, airport hourly precipitation, and river stage on the lower LA River system">
+      <figcaption>Rain, airport gauges, and channel stage along the lower LA River / I-710 corridor. The vertical lines mark closures and public reports. Times are PST (UTC−8).</figcaption>
+    </figure>
+  </section>
+
+  <section id="viewers">
+    <h2>Look at the run</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>3D viewer</h3>
+        <p>Lidar terrain, draped aerial imagery, buildings, channels, radar-driven rain, and animated flood depth from the solver. Fly the 710, the Los Angeles River, and the big basins. Time is a slider, not a film.</p>
+        <p class="meta">This Pages build ships Bell flood water at full 8&nbsp;m frames, a downsampled North Long Beach run, buildings within 700 m of the Bell and North Long Beach flood domains, and 10&nbsp;m / 60&nbsp;m terrain. The live research copy on the workstation is heavier.</p>
+        <p><a href="3d/">Launch 3D →</a></p>
+      </article>
+      <article class="card">
+        <h3>2D map</h3>
+        <p>A Leaflet map of depth, 15-minute rain, storm drains, warning polygons, and validation against report points. Switch between Bell, North Long Beach, and an LA-basin overview.</p>
+        <p class="meta">Includes finished max-depth and frame sequences for the published Bell and North Long Beach scenarios, plus hillshade, contours, and drain layers.</p>
+        <p><a href="map/">Launch 2D map →</a></p>
+      </article>
+    </div>
+    <div class="grid" style="margin-top:16px">
+      <figure class="shot">
+        <img src="assets/map-desktop.jpg" alt="2D Leaflet viewer over Bell, showing storm-drain layers on an OpenStreetMap base">
+        <figcaption>2D viewer over Bell, with the LA County storm-drain layer on.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/map-basin.jpg" alt="2D viewer zoomed out to the Los Angeles basin">
+        <figcaption>The same viewer at basin scale, for context around the two freeway hot spots.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="methods">
+    <h2>How the hindcast works</h2>
+    <p>The flood model is a two-dimensional local-inertial shallow-water solver written in PyTorch and run on a GPU. On the hot spots the mesh is 2&nbsp;m, taken from USGS 3DEP 1&nbsp;m lidar. Rain is the MRMS RadarOnly 15-minute pattern, scaled to MultiSensor Pass 2 hourly totals. HRRR is kept as a forecast alternative, not as the forcing used by the published runs.</p>
+    <p>Storm-drain inlets are treated in tiers: a capacity at each catch basin, a cap from the downstream main, and a reduced outfall when the receiving channel is already high. Freeway sumps are point sinks at 0, 50, or 100 percent of an assumed pump capacity. The runs on this site are the tier-2, 50-percent-pump cases forced with observed MRMS rain.</p>
+    <p>Validation is scored against geotagged public posts (location, time, confidence, and a depth estimate only), NWS local storm reports and warning polygons, road closures, and USGS / NWPS gauges. A hit means the model had at least 10&nbsp;cm of water inside the report’s uncertainty radius by 30 minutes after the report time.</p>
+    <figure class="shot">
+      <img src="assets/hrrr-vs-mrms.jpg" alt="Side-by-side map comparison of HRRR forecast precipitation and MRMS observed precipitation at 06Z on December 2, 2026">
+      <figcaption>HRRR forecast rain versus MRMS observed rain at 06Z on December 2. The solver uses the observed field.</figcaption>
+    </figure>
+    <p class="note">Status as of this Pages build: Bell and North Long Beach tier-2 / 50% pump runs are finished and included. Pump-bracket and LA-basin 10&nbsp;m runs are still in the queue. Results are not final. Channel–drain coupling and an LA-wide water surface in the 3D viewer will replace the illustrative basin levels when those runs exist.</p>
+  </section>
+
+  <section id="data">
+    <h2>Data sources and credit</h2>
+    <p>The public code repository does not ship the full research data pack. Scripts in the repo re-download everything listed below. This GitHub Pages site includes only a downsampled, derived subset so the viewers can run in the browser.</p>
+    <table>
+      <thead><tr><th>Data</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>MRMS QPE (RadarOnly 15-min, MultiSensor Pass 2 hourly)</td><td>NOAA / NWS, public domain</td></tr>
+        <tr><td>HRRR precipitation</td><td>NOAA HRRR, public domain</td></tr>
+        <tr><td>3DEP 1&nbsp;m lidar and 1/3&nbsp;arc-sec DEM</td><td>U.S. Geological Survey, public domain</td></tr>
+        <tr><td>Storm-drain inventory</td><td>Los Angeles County Public Works GIS (used here as derived map layers; see County terms)</td></tr>
+        <tr><td>NAIP aerial imagery in the 3D viewer</td><td>USDA, public domain, via USGS National Map <span class="mono">USGSImageryOnly</span> tiles</td></tr>
+        <tr><td>Buildings</td><td>Overture Maps (CDLA-Permissive-2.0) and OpenStreetMap contributors (ODbL); heights are often estimated</td></tr>
+        <tr><td>Basemap tiles on the 2D map</td><td>OpenStreetMap, Esri World Imagery/Topo, CARTO, under each provider’s terms</td></tr>
+        <tr><td>NWS reports and warning polygons</td><td>Iowa Environmental Mesonet / NWS</td></tr>
+        <tr><td>Gauges</td><td>USGS NWIS and NOAA NWPS</td></tr>
+        <tr><td>Flood-report points</td><td>Public post URLs plus our derived location, time, confidence, and depth. Media is not redistributed.</td></tr>
+      </tbody>
+    </table>
+    <p>Leaflet is loaded from a CDN (BSD-2). The 3D app is a bundled three.js scene. Code in the repository is MIT; the derived report table is CC BY 4.0.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Work in progress. Not a forecast and not an official product of any agency.
+    <a href="https://github.com/thealch3m1st/la-flood-hindcast">Code</a> ·
+    <a href="3d/">3D viewer</a> ·
+    <a href="map/">2D map</a>
+  </div>
+</footer>
+</body>
+</html>
