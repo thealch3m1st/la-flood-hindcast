@@ -28,3 +28,11 @@ ocean/**/*.csv
 ocean/**/*.rdb
 ocean/**/*.nc
 *.txt.gz
+
+# 3D viewer generated data and toolchain (rebuild with viewer3d/prep and bundle.sh)
+viewer3d/nodework/
+viewer3d/cache/
+viewer3d/ship.tgz
+viewer/3d/data/
+viewer/3d/app.js
+viewer/3d/app.js.map

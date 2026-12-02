@@ -1,0 +1,1 @@
+OSM data (c) OpenStreetMap contributors, ODbL. Heights: tag/levels where present, otherwise a type-based default (estimated).
