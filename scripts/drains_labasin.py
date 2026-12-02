@@ -16,5 +16,5 @@ for lid,name in layers.items():
         if "error" in d: print(name,d["error"],flush=True); break
         fs=d.get("features",[]); feats+=fs; off+=len(fs)
         if not fs or (len(fs)<1000 and not d.get("properties",{}).get("exceededTransferLimit") and not d.get("exceededTransferLimit")): break
-    json.dump({"type":"FeatureCollection","features":feats},open(f"/workspace/flood-hindcast/drainage/labasin/lacdpw_{name}.geojson","w"))
+    json.dump({"type":"FeatureCollection","features":feats},open(f"drainage/labasin/lacdpw_{name}.geojson","w"))
     print(name,len(feats),flush=True)

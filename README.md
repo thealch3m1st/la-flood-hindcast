@@ -23,3 +23,15 @@ Status: work in progress. Results are not final and are not a forecast.
 | NWS storm reports, warning polygons | Iowa Environmental Mesonet |
 | Gauges | USGS NWIS IV, NOAA NWPS |
 | Social media | X API (post IDs only are kept; media is not redistributed) |
+
+## Attribution and terms
+- MRMS, HRRR, NWS products: NOAA / National Weather Service (public domain, US Government).
+- 3DEP elevation: U.S. Geological Survey (public domain).
+- Storm-drain inventory: Los Angeles County Public Works GIS (use per County terms; data not redistributed here).
+- OpenStreetMap data © OpenStreetMap contributors, ODbL. Basemap tiles: OSM, Esri World Imagery/Topo, CARTO (per provider terms).
+- USGS NWIS gauges (public domain); NOAA NWPS.
+- Social-media reports: only post URLs and the derived location, time, confidence and depth estimate are kept (`reports/flood_reports_public.csv`). Media belongs to the original posters and is not included.
+- Leaflet (BSD-2) is loaded from a CDN by the viewer.
+
+## License
+Code: MIT (see LICENSE). Derived report table: CC BY 4.0.

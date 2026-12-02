@@ -2,7 +2,7 @@
 import json, numpy as np
 from pyproj import Transformer
 from shapely.geometry import shape, box, mapping
-R="/workspace/flood-hindcast"; OUT=f"{R}/phase2/viewer/static"
+import os; R=os.environ.get("FH_ROOT","."); OUT=f"{R}/phase2/viewer/static"
 tr=Transformer.from_crs("EPSG:26911","EPSG:4326",always_xy=True)
 layers={"mains":"lacdpw_sd_main_lines_domain","laterals":"lacdpw_sd_lateral_lines_domain","channels":"lacdpw_channels_domain",
         "basins":"lacdpw_catch_basins_domain","pumps":"lacdpw_pump_stations_domain","outlets":"lacdpw_inlets_outlets_domain"}
