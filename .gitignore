@@ -36,3 +36,10 @@ viewer3d/ship.tgz
 viewer/3d/data/
 viewer/3d/app.js
 viewer/3d/app.js.map
+
+# GitHub Pages may commit derived stills and compact binaries under docs/
+!docs/
+!docs/**
+!docs/**/*.png
+!docs/**/*.jpg
+!docs/**/*.jpeg
