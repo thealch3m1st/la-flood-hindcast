@@ -1,7 +1,7 @@
 # Runs in a small container next to the solver; every 5 s writes /data/viewer/data/status.json for the viewer's Run progress panel.
 import os, re, json, time, glob, subprocess, datetime as dtm
 D="/data"; OUT=f"{D}/viewer/data/status.json"; SIMH=26.0
-ORDER=[("bell",2,0.5,"mrms"),("nlb",2,0.5,"mrms"),("bell",1,0.5,"mrms"),("nlb",1,0.5,"mrms"),("bell",2,0,"mrms"),("bell",2,1,"mrms"),("bell",1,0,"mrms"),("bell",1,1,"mrms"),("bell",0,0,"mrms")]
+ORDER=[("bell",2,0.5,"mrms"),("nlb",2,0.5,"mrms"),("bell",1,0.5,"mrms"),("bell",2,0,"mrms"),("nlb",1,0.5,"mrms"),("bell",2,1,"mrms"),("bell",1,0,"mrms"),("bell",1,1,"mrms"),("bell",0,0,"mrms")]
 LINE=re.compile(r"t=\s*([\d.]+) h\s+dt=([\d.]+)\s+hmax=([\d.]+)\s+steps=(\d+)\s+wall=(\d+)s")
 def tail(p,n=8):
     try:
