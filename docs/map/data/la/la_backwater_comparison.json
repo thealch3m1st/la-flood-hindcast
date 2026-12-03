@@ -1,0 +1,144 @@
+{
+ "flooded_km2_ge30cm_bw": 33.21,
+ "flooded_km2_ge30cm_nobw": 26.67,
+ "cells_deeper_10cm_with_bw_km2": 21.32,
+ "hits_bw": 36,
+ "hits_nobw": 27,
+ "fa_bw": 100,
+ "fa_nobw": 98,
+ "report_changes": [
+  {
+   "report_id": "x_2127949140097478943",
+   "area": "Bell Gardens",
+   "loc": "near Florence Ave, Bell Gardens (I-710 closures nearby)",
+   "bw": 0.529,
+   "nobw": 0.16
+  },
+  {
+   "report_id": "x_2127979366923874402",
+   "area": "North Long Beach",
+   "loc": "I-710 NB and SB at Long Beach Blvd, North Long Beach",
+   "bw": 0.865,
+   "nobw": 0.076
+  },
+  {
+   "report_id": "x_2128141275622981870",
+   "area": "North Long Beach",
+   "loc": "I-710 all lanes under Long Beach Blvd, North Long Beach",
+   "bw": 1.338,
+   "nobw": 0.076
+  },
+  {
+   "report_id": "x_2128151490842001454",
+   "area": "North Long Beach",
+   "loc": "I-710 at Long Beach Blvd exit",
+   "bw": 1.338,
+   "nobw": 0.076
+  },
+  {
+   "report_id": "x_2128118332100354347",
+   "area": "North Long Beach",
+   "loc": "I-710 Long Beach, two closed sections",
+   "bw": 1.338,
+   "nobw": 0.076
+  },
+  {
+   "report_id": "x_2127979691177115926",
+   "area": "North Long Beach",
+   "loc": "I-710 NB all lanes closed at Long Beach Blvd",
+   "bw": 0.865,
+   "nobw": 0.076
+  },
+  {
+   "report_id": "x_2128138755471270223",
+   "area": "North Long Beach",
+   "loc": "I-710 near Long Beach Blvd, Caltrans pumping",
+   "bw": 1.338,
+   "nobw": 0.076
+  },
+  {
+   "report_id": "x_2127938564680016225",
+   "area": "Long Beach",
+   "loc": "I-710 both directions shut near PCH; Harry Bridges Blvd at Alameda St also close",
+   "bw": 0.297,
+   "nobw": 0.095
+  },
+  {
+   "report_id": "x_2127843111535796693",
+   "area": "Wilmington",
+   "loc": "Harry Bridges Blvd, Wilmington (sign 'flooded'); SB I-110 near Carson St crash",
+   "bw": 0.518,
+   "nobw": 0.421
+  },
+  {
+   "report_id": "x_2127923088096444915",
+   "area": "Long Beach",
+   "loc": "CHP cruiser stuck in flooding on I-710 (Willow St per Long Beach Post photo capt",
+   "bw": 0.063,
+   "nobw": 0.038
+  },
+  {
+   "report_id": "x_2128014199133733031",
+   "area": "Downtown LA",
+   "loc": "Downtown LA, outside a commercial building",
+   "bw": 2.402,
+   "nobw": 2.309
+  },
+  {
+   "report_id": "x_2127847729523241251",
+   "area": "Encino",
+   "loc": "Sepulveda Basin, Van Nuys (Burbank Blvd 405-Havenhurst closed)",
+   "bw": 2.51,
+   "nobw": 2.542
+  },
+  {
+   "report_id": "x_2127928735504691315",
+   "area": "Encino",
+   "loc": "Sepulveda Basin, Burbank Blvd 405 to Havenhurst",
+   "bw": 2.51,
+   "nobw": 2.542
+  },
+  {
+   "report_id": "x_2127935882250592681",
+   "area": "North Hollywood",
+   "loc": "Tujunga Ave, North Hollywood (cars stranded)",
+   "bw": 2.229,
+   "nobw": 2.313
+  },
+  {
+   "report_id": "lsr_2026-12-01T164500Z_3_SW_Beverly_Hills",
+   "area": "West LA",
+   "loc": "3 SW Beverly Hills: Tree down in West Los Angeles.",
+   "bw": 0.856,
+   "nobw": 1.016
+  },
+  {
+   "report_id": "lsr_2026-12-02T003200Z_2_SE_Compton",
+   "area": "North Long Beach",
+   "loc": "2 SE Compton: Car stuck in water on Interstate 710 at the Highway 91 connector.",
+   "bw": 2.792,
+   "nobw": 3.087
+  },
+  {
+   "report_id": "lsr_2026-12-02T012000Z_4_NE_Torrance",
+   "area": "Carson",
+   "loc": "4 NE Torrance: Car stuck in flooding on the 110/405 freeway connector.",
+   "bw": 2.666,
+   "nobw": 2.926
+  },
+  {
+   "report_id": "lsr_2026-12-02T002100Z_3_W_Long_Beach",
+   "area": "Long Beach",
+   "loc": "3 W Long Beach: Several vehicles stuck in flooding on 710 freeway just north of ",
+   "bw": 0.215,
+   "nobw": 0.095
+  },
+  {
+   "report_id": "lsr_2026-12-02T011400Z_3_SE_Compton",
+   "area": "North Long Beach",
+   "loc": "3 SE Compton: Car stuck in flooding on Interstate 710 near Long Beach Blvd.",
+   "bw": 0.465,
+   "nobw": 0.058
+  }
+ ]
+}

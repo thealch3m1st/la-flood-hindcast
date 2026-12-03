@@ -1,1 +1,75 @@
-{"updated_utc":"2026-12-02T22:59:58Z","storm_window":"Dec 1 4:00 AM \u2013 Dec 2 6:00 AM PST (26 h)","all_done":false,"note":"Static snapshot for GitHub Pages. Live GPU progress is not published here. Bell and North Long Beach tier-2 / 50% pump runs are included; other scenarios remain in the research queue.","scenarios":[{"name":"bell_t2_p50_mrms","domain":"bell","tier":2,"pump_pct":50,"rain":"mrms","status":"done","sim_h":26.0,"pct":100.0,"wall_s":2057,"mass_error_m3":-29.95,"steps":344235},{"name":"nlb_t2_p50_mrms","domain":"nlb","tier":2,"pump_pct":50,"rain":"mrms","status":"done","sim_h":26.0,"pct":100.0,"wall_s":4624,"mass_error_m3":27.38,"steps":369796},{"name":"bell_t1_p50_mrms","domain":"bell","tier":1,"pump_pct":50,"rain":"mrms","status":"done","sim_h":26.0,"pct":100.0,"wall_s":521,"mass_error_m3":-0.41,"steps":113558}]}
+{
+  "updated_utc": "2026-12-03T10:15:00Z",
+  "storm_window": "Dec 1 4:00 AM – Dec 2 6:00 AM PST (26 h)",
+  "all_done": false,
+  "note": "Static snapshot for GitHub Pages. Live GPU progress is not published here. Bell and North Long Beach tier-2 / 50% pump runs, plus the LA-wide 10 m runs with and without channel backwater (50% global freeway pumps, MRMS rain), are included. A pumps-off LA-wide run is in the research queue. Depth colors are log-scaled; marked sites in the Palos Verdes hills and a few canyons are DEM pit artifacts, not real 50 m floods.",
+  "scenarios": [
+    {
+      "name": "bell_t2_p50_mrms",
+      "domain": "bell",
+      "tier": 2,
+      "pump_pct": 50,
+      "rain": "mrms",
+      "status": "done",
+      "sim_h": 26.0,
+      "pct": 100.0,
+      "wall_s": 2057,
+      "mass_error_m3": -29.95,
+      "steps": 344235
+    },
+    {
+      "name": "nlb_t2_p50_mrms",
+      "domain": "nlb",
+      "tier": 2,
+      "pump_pct": 50,
+      "rain": "mrms",
+      "status": "done",
+      "sim_h": 26.0,
+      "pct": 100.0,
+      "wall_s": 4624,
+      "mass_error_m3": 27.38,
+      "steps": 369796
+    },
+    {
+      "name": "bell_t1_p50_mrms",
+      "domain": "bell",
+      "tier": 1,
+      "pump_pct": 50,
+      "rain": "mrms",
+      "status": "done",
+      "sim_h": 26.0,
+      "pct": 100.0,
+      "wall_s": 521,
+      "mass_error_m3": -0.41,
+      "steps": 113558
+    },
+    {
+      "name": "la_t2_p50_mrms_bw",
+      "domain": "la",
+      "tier": 2,
+      "pump_pct": 50,
+      "rain": "mrms",
+      "status": "done",
+      "sim_h": 26.0,
+      "pct": 100.0,
+      "wall_s": 13947,
+      "mass_error_m3": 76760,
+      "steps": 273885,
+      "hits": 36
+    },
+    {
+      "name": "la_t2_p50_mrms_nobw",
+      "domain": "la",
+      "tier": 2,
+      "pump_pct": 50,
+      "rain": "mrms",
+      "status": "done",
+      "sim_h": 26.0,
+      "pct": 100.0,
+      "wall_s": 18053,
+      "mass_error_m3": 81796,
+      "steps": 273894,
+      "hits": 27
+    }
+  ]
+}

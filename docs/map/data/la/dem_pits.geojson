@@ -1,0 +1,66 @@
+{
+  "type": "FeatureCollection",
+  "name": "dem_pit_artifacts",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Rancho Palos Verdes / Miraleste Drive",
+        "hmax_m": 58.78,
+        "note": "3-cell DEM pit under 4465 Miraleste Drive. OSM elevation ~167 m vs DEM ~100 m. Not a reservoir or street flood."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -118.31944,
+          33.74446
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Diamond Bar",
+        "hmax_m": 42.78,
+        "note": "Likely DEM pit or steep-canyon cell; do not read as street flooding."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.84383,
+          34.00224
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Sylmar",
+        "hmax_m": 42.12,
+        "note": "Likely DEM pit or steep-canyon cell; do not read as street flooding."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -118.40133,
+          34.3152
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "West Fork Red Box Road",
+        "hmax_m": 36.31,
+        "note": "Likely DEM pit or steep-canyon cell; do not read as street flooding."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.96611,
+          34.24321
+        ]
+      }
+    }
+  ]
+}
