@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LA flood hindcast · Dec 1–2, 2026</title>
-<meta name="description" content="A physics-based hindcast of the December 1–2, 2026 Los Angeles storm, focused on flooding of I-710 in Bell and North Long Beach.">
+<meta name="description" content="A physics-based hindcast of the December 1–2, 2026 Los Angeles storm, including I-710 in Bell and North Long Beach and an LA-wide 10 m run.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -25,7 +25,7 @@
   <section class="hero">
     <p class="kicker">December 1–2, 2026 · Los Angeles</p>
     <h1>What the water did on the 710</h1>
-    <p class="lede">A GPU hindcast of the late-autumn storm that put floodwater on I-710 in Bell and North Long Beach, built from 2&nbsp;m lidar, observed radar rain, and the county storm-drain inventory. This is a reconstruction, not a forecast, and the basin-wide run is still in progress.</p>
+    <p class="lede">A GPU hindcast of the late-autumn storm that put floodwater on I-710 in Bell and North Long Beach, built from lidar, observed radar rain, and the county storm-drain inventory. The 10&nbsp;m LA-wide run is on the map and in the 3D viewer, with and without water backing up from the channels. This is a reconstruction, not a forecast.</p>
     <div class="cta">
       <a class="btn" href="3d/">Open the 3D viewer</a>
       <a class="btn alt" href="map/">Open the 2D map</a>
@@ -33,7 +33,7 @@
     </div>
     <figure class="herofig">
       <img src="assets/3d-overview.jpg" alt="3D view of the Los Angeles basin looking inland from the coast, with the hindcast viewer controls">
-      <figcaption>The 3D viewer: USGS 3DEP terrain, NAIP imagery, and the I-710 corridor. Basin fill is still illustrative until the LA-wide solver run lands.</figcaption>
+      <figcaption>The 3D viewer: USGS 3DEP terrain, NAIP imagery, and solver water for Bell, North Long Beach, and the LA-wide 10&nbsp;m run. Isolated deep cells in the Palos Verdes hills are DEM pit artifacts, not real floods.</figcaption>
     </figure>
   </section>
 
@@ -53,13 +53,13 @@
       <article class="card">
         <h3>3D viewer</h3>
         <p>Lidar terrain, draped aerial imagery, buildings, channels, radar-driven rain, and animated flood depth from the solver. Fly the 710, the Los Angeles River, and the big basins. Time is a slider, not a film.</p>
-        <p class="meta">This Pages build ships Bell flood water at full 8&nbsp;m frames, a downsampled North Long Beach run, buildings within 700 m of the Bell and North Long Beach flood domains, and 10&nbsp;m / 60&nbsp;m terrain. The live research copy on the workstation is heavier.</p>
+        <p class="meta">This Pages build ships Bell flood water at full 8&nbsp;m frames, a downsampled North Long Beach run, and 100&nbsp;m LA-wide water frames for the backwater-on and backwater-off 10&nbsp;m runs. Buildings are kept within 700 m of the Bell and North Long Beach domains. Terrain is 10&nbsp;m / 60&nbsp;m. The research copy is heavier.</p>
         <p><a href="3d/">Launch 3D →</a></p>
       </article>
       <article class="card">
         <h3>2D map</h3>
-        <p>A Leaflet map of depth, 15-minute rain, storm drains, warning polygons, and validation against report points. Switch between Bell, North Long Beach, and an LA-basin overview.</p>
-        <p class="meta">Includes finished max-depth and frame sequences for the published Bell and North Long Beach scenarios, plus hillshade, contours, and drain layers.</p>
+        <p>A Leaflet map of depth, 15-minute rain, storm drains, warning polygons, and validation against report points. Switch between Bell, North Long Beach, and the LA-wide 10&nbsp;m domain.</p>
+        <p class="meta">Bell and North Long Beach include max-depth and 15-minute frames. The LA-wide domain adds max-depth layers for backwater on (36/45 hits) and off (27/45), a backwater-difference overlay, the scorecard, and markers for DEM pit artifacts.</p>
         <p><a href="map/">Launch 2D map →</a></p>
       </article>
     </div>
@@ -72,19 +72,27 @@
         <img src="assets/map-basin.jpg" alt="2D viewer zoomed out to the Los Angeles basin">
         <figcaption>The same viewer at basin scale, for context around the two freeway hot spots.</figcaption>
       </figure>
+      <figure class="shot">
+        <img src="assets/la_t2_p50_mrms_bw_maxdepth.png" alt="LA-wide maximum flood depth with channel backwater on, report-point hits overlaid">
+        <figcaption>LA-wide max depth with channel backwater on (36 of 45 report points hit). Depth colors are 0.05–2+ m; deep DEM pits are not the story.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/la_t2_p50_mrms_bw_channel_stage_key_reaches.png" alt="Channel stage at key reaches of the Los Angeles River, Compton Creek, and Rio Hondo">
+        <figcaption>Channel stage on key LA River, Compton Creek, and Rio Hondo reaches in the backwater-on run.</figcaption>
+      </figure>
     </div>
   </section>
 
   <section id="methods">
     <h2>How the hindcast works</h2>
     <p>The flood model is a two-dimensional local-inertial shallow-water solver written in PyTorch and run on a GPU. On the hot spots the mesh is 2&nbsp;m, taken from USGS 3DEP 1&nbsp;m lidar. Rain is the MRMS RadarOnly 15-minute pattern, scaled to MultiSensor Pass 2 hourly totals. HRRR is kept as a forecast alternative, not as the forcing used by the published runs.</p>
-    <p>Storm-drain inlets are treated in tiers: a capacity at each catch basin, a cap from the downstream main, and a reduced outfall when the receiving channel is already high. Freeway sumps are point sinks at 0, 50, or 100 percent of an assumed pump capacity. The runs on this site are the tier-2, 50-percent-pump cases forced with observed MRMS rain.</p>
+    <p>Storm-drain inlets are treated in tiers: a capacity at each catch basin, a cap from the downstream main, and a reduced outfall when the receiving channel is already high. Freeway sumps are point sinks at 0, 50, or 100 percent of an assumed pump capacity. The runs on this site include the Bell and North Long Beach tier-2, 50-percent-pump cases and the LA-wide 10 m runs with and without channel backwater, all forced with observed MRMS rain. In the LA-wide solver the pump fraction is a single global rate on every freeway cell.</p>
     <p>Validation is scored against geotagged public posts (location, time, confidence, and a depth estimate only), NWS local storm reports and warning polygons, road closures, and USGS / NWPS gauges. A hit means the model had at least 10&nbsp;cm of water inside the report’s uncertainty radius by 30 minutes after the report time.</p>
     <figure class="shot">
       <img src="assets/hrrr-vs-mrms.jpg" alt="Side-by-side map comparison of HRRR forecast precipitation and MRMS observed precipitation at 06Z on December 2, 2026">
       <figcaption>HRRR forecast rain versus MRMS observed rain at 06Z on December 2. The solver uses the observed field.</figcaption>
     </figure>
-    <p class="note">Status as of this Pages build: Bell and North Long Beach tier-2 / 50% pump runs are finished and included. Pump-bracket and LA-basin 10&nbsp;m runs are still in the queue. Results are not final. Channel–drain coupling and an LA-wide water surface in the 3D viewer will replace the illustrative basin levels when those runs exist.</p>
+    <p class="note">Status as of this Pages build: Bell and North Long Beach tier-2 / 50% pump runs, and the LA-wide 10&nbsp;m runs with and without channel backwater (50% global freeway pumps), are finished and included. A pumps-off LA-wide run is still in the research queue. Results are not final. Isolated 20–60&nbsp;m cells, including 58&nbsp;m under Rancho Palos Verdes, are DEM pit artifacts and are marked on the map.</p>
   </section>
 
   <section id="data">
