@@ -1,0 +1,1162 @@
+{
+ "run": "la_t2_p50_mrms_nobw",
+ "outfalls": {
+  "outfalls": 3021,
+  "with_basins": 2772,
+  "submerged_any": 2371,
+  "half_blocked_ge1h": 1085,
+  "reversed_any": 799,
+  "basins_on_half_blocked_ge1h": 58566,
+  "median_half_blocked_h_where_any": 16.03,
+  "by_channel": [
+   {
+    "channel": "UNKNOWN",
+    "outfalls": 272,
+    "hours_half_blocked_sum": 1881.9
+   },
+   {
+    "channel": "LOS ANGELES RIVER",
+    "outfalls": 274,
+    "hours_half_blocked_sum": 1594.6
+   },
+   {
+    "channel": "LA CITY CHANNEL",
+    "outfalls": 106,
+    "hours_half_blocked_sum": 963.2
+   },
+   {
+    "channel": "SAN JOSE CRK - THOMPSON CRK TO U/S SAN GABRIEL RIV",
+    "outfalls": 88,
+    "hours_half_blocked_sum": 866.4
+   },
+   {
+    "channel": "SAN GABRIEL RIVER",
+    "outfalls": 111,
+    "hours_half_blocked_sum": 752.5
+   },
+   {
+    "channel": "DOMINGUEZ CHANNEL",
+    "outfalls": 37,
+    "hours_half_blocked_sum": 588.2
+   },
+   {
+    "channel": "COYOTE CREEK",
+    "outfalls": 61,
+    "hours_half_blocked_sum": 332.3
+   },
+   {
+    "channel": "ARROYO SECO CHANNEL - DEVILS GATE DAM TO L A RIVER",
+    "outfalls": 50,
+    "hours_half_blocked_sum": 301.7
+   },
+   {
+    "channel": "BALLONA CREEK",
+    "outfalls": 48,
+    "hours_half_blocked_sum": 268.1
+   },
+   {
+    "channel": "BROWNS CREEK",
+    "outfalls": 32,
+    "hours_half_blocked_sum": 229.5
+   },
+   {
+    "channel": "SANTA SUSANA CREEK",
+    "outfalls": 20,
+    "hours_half_blocked_sum": 218.7
+   },
+   {
+    "channel": "BI 0130 - UNIT 2 - PUMP DIST 7",
+    "outfalls": 12,
+    "hours_half_blocked_sum": 205.7
+   },
+   {
+    "channel": "PACOIMA WASH",
+    "outfalls": 27,
+    "hours_half_blocked_sum": 190.4
+   },
+   {
+    "channel": "BI 0015 - A-2 SORENSON AVE",
+    "outfalls": 13,
+    "hours_half_blocked_sum": 186.3
+   },
+   {
+    "channel": "CALABASAS CREEK",
+    "outfalls": 17,
+    "hours_half_blocked_sum": 177.9
+   },
+   {
+    "channel": "SAN GABRIEL RIVER @ WHITTIER NARROWS DAM",
+    "outfalls": 11,
+    "hours_half_blocked_sum": 169.2
+   },
+   {
+    "channel": "SAN GABRIEL RIVER - SANTA FE DAM TO THIENES AVE",
+    "outfalls": 34,
+    "hours_half_blocked_sum": 163.4
+   },
+   {
+    "channel": "LITTLE DALTON WASH",
+    "outfalls": 32,
+    "hours_half_blocked_sum": 157.1
+   },
+   {
+    "channel": "LOS CERRITOS CHANNEL",
+    "outfalls": 12,
+    "hours_half_blocked_sum": 130.9
+   },
+   {
+    "channel": "COMPTON CREEK - LOWER (LAR - 91 FRWY)",
+    "outfalls": 13,
+    "hours_half_blocked_sum": 126.6
+   }
+  ],
+  "corridor_710": {
+   "outfalls": 163,
+   "basins": 8218,
+   "mean_hours_half_blocked": 10.7,
+   "max_hours_half_blocked": 18.68,
+   "f_at_sim_end_mean": 0.51,
+   "frac_blocked_at_sim_end_f_lt_0p5": 0.42,
+   "first_half_blocked_pst": "Dec 1 11:30 AM PST",
+   "note": "sim ends Dec 2 6 AM PST; the 11:48 AM closure report is later, so compare against the end-of-run state (f still <0.5 => drains still blocked)"
+  }
+ },
+ "mass": {
+  "vol_rain_m3": 234174934.71518612,
+  "vol_inlet_m3": 155998290.4281528,
+  "vol_drain_lost_m3": 8426958.72930877,
+  "vol_pump_m3": 6449547.415612698,
+  "vol_ocean_m3": 46715217.73295177,
+  "vol_boundary_out_m3": 7529690.167422041,
+  "vol_stored_m3": 164971725.0,
+  "mass_error_m3": 81795.66989082098
+ },
+ "gauges": [
+  {
+   "id": "LAWC1",
+   "name": "Los Angeles River below Wardlow Road",
+   "lat": 33.817222,
+   "lon": -118.205556,
+   "flag": "flat-top at 6.79 ft from ~08Z Dec 2 - peak timing only",
+   "sim_peak_depth_m": 4.39,
+   "sim_peak_pst": "Dec 1 6:40 PM PST",
+   "sim_peak_q_m3s": 1105.6,
+   "obs_peak_rise_m": 1.37,
+   "obs_peak_pst": "Dec 2 2:30 AM PST",
+   "peak_timing_err_min": -470.0,
+   "rise_ratio_sim_over_obs": 3.2
+  },
+  {
+   "id": "LAAC1",
+   "name": "Los Angeles River at Arroyo Seco",
+   "lat": 34.081111,
+   "lon": -118.226667,
+   "flag": "stuck (flat 1.44 ft) - skipped",
+   "sim_peak_depth_m": 4.12,
+   "sim_peak_pst": "Dec 1 5:10 PM PST",
+   "sim_peak_q_m3s": 952.8,
+   "obs_peak_rise_m": 0.0,
+   "obs_peak_pst": "Dec 1 4:00 AM PST",
+   "peak_timing_err_min": 790.0,
+   "rise_ratio_sim_over_obs": 82.48
+  },
+  {
+   "id": "LOFC1",
+   "name": "Los Angeles River at Firestone",
+   "lat": 33.949444,
+   "lon": -118.173056,
+   "flag": "suspect (-9999, negative after peak) - skipped",
+   "sim_peak_depth_m": 2.89,
+   "sim_peak_pst": "Dec 1 5:30 PM PST",
+   "sim_peak_q_m3s": 732.8,
+   "obs_peak_rise_m": 0.92,
+   "obs_peak_pst": "Dec 1 8:45 AM PST",
+   "peak_timing_err_min": 525.0,
+   "rise_ratio_sim_over_obs": 3.15
+  },
+  {
+   "id": "RHGC1",
+   "name": "Rio Hondo at Garvey",
+   "lat": 34.058333,
+   "lon": -118.070833,
+   "flag": null,
+   "sim_peak_depth_m": 3.22,
+   "sim_peak_pst": "Dec 1 7:30 PM PST",
+   "sim_peak_q_m3s": 470.0,
+   "obs_peak_rise_m": 0.56,
+   "obs_peak_pst": "Dec 1 9:00 PM PST",
+   "peak_timing_err_min": -90.0,
+   "rise_ratio_sim_over_obs": 5.78
+  },
+  {
+   "id": "ALWC1",
+   "name": "Alhambra Wash at Klingerman",
+   "lat": 34.055556,
+   "lon": -118.086111,
+   "flag": null,
+   "sim_peak_depth_m": 0.5,
+   "sim_peak_pst": "Dec 1 1:25 PM PST",
+   "sim_peak_q_m3s": 37.4,
+   "obs_peak_rise_m": 0.38,
+   "obs_peak_pst": "Dec 1 1:00 PM PST",
+   "peak_timing_err_min": 25.0,
+   "rise_ratio_sim_over_obs": 1.31
+  },
+  {
+   "id": "BLNC1",
+   "name": "Ballona Creek at Sawtelle Boulevard",
+   "lat": 33.99836,
+   "lon": -118.402318,
+   "flag": null,
+   "sim_peak_depth_m": 1.9,
+   "sim_peak_pst": "Dec 1 5:05 PM PST",
+   "sim_peak_q_m3s": 135.2,
+   "obs_peak_rise_m": 2.11,
+   "obs_peak_pst": "Dec 1 1:45 PM PST",
+   "peak_timing_err_min": 200.0,
+   "rise_ratio_sim_over_obs": 0.9
+  },
+  {
+   "id": "CMGC1",
+   "name": "Compton Creek at Greenleaf",
+   "lat": 33.881667,
+   "lon": -118.224167,
+   "flag": null,
+   "sim_peak_depth_m": 1.32,
+   "sim_peak_pst": "Dec 1 1:20 PM PST",
+   "sim_peak_q_m3s": 85.2,
+   "obs_peak_rise_m": 1.9,
+   "obs_peak_pst": "Dec 1 1:30 PM PST",
+   "peak_timing_err_min": -10.0,
+   "rise_ratio_sim_over_obs": 0.69
+  },
+  {
+   "id": "LRTC1",
+   "name": "Los Angeles River at Tujunga Avenue",
+   "lat": 34.141111,
+   "lon": -118.378333,
+   "flag": null,
+   "sim_peak_depth_m": 1.92,
+   "sim_peak_pst": "Dec 1 4:10 PM PST",
+   "sim_peak_q_m3s": 455.5,
+   "obs_peak_rise_m": 0.96,
+   "obs_peak_pst": "Dec 1 12:45 PM PST",
+   "peak_timing_err_min": 205.0,
+   "rise_ratio_sim_over_obs": 2.0,
+   "obs_peak_q_m3s": 566.3,
+   "q_ratio_sim_over_obs": 0.8
+  },
+  {
+   "id": "RHCC1",
+   "name": "Rio Hondo below Whittier Narrows Dam",
+   "lat": 34.016667,
+   "lon": -118.0875,
+   "flag": null,
+   "sim_peak_depth_m": 3.12,
+   "sim_peak_pst": "Dec 1 8:30 PM PST",
+   "sim_peak_q_m3s": 9.0,
+   "obs_peak_rise_m": 1.55,
+   "obs_peak_pst": "Dec 1 7:15 PM PST",
+   "peak_timing_err_min": 75.0,
+   "rise_ratio_sim_over_obs": 2.02,
+   "obs_peak_q_m3s": 286.0,
+   "q_ratio_sim_over_obs": 0.03
+  },
+  {
+   "id": "RHSC1",
+   "name": "Rio Hondo above Stewart and Gray Road",
+   "lat": 33.946667,
+   "lon": -118.161944,
+   "flag": "no data",
+   "sim_peak_depth_m": 5.13,
+   "sim_peak_pst": "Dec 1 10:15 PM PST",
+   "sim_peak_q_m3s": 485.6
+  },
+  {
+   "id": "SGGC1",
+   "name": "San Gabriel River at Spring Street",
+   "lat": 33.811944,
+   "lon": -118.090278,
+   "flag": "no data",
+   "sim_peak_depth_m": 2.49,
+   "sim_peak_pst": "Dec 1 10:30 PM PST",
+   "sim_peak_q_m3s": 272.7
+  },
+  {
+   "id": "VDWC1",
+   "name": "Verdugo Wash at Estrella Ave",
+   "lat": 34.156389,
+   "lon": -118.273056,
+   "flag": null,
+   "sim_peak_depth_m": 0.98,
+   "sim_peak_pst": "Dec 1 2:25 PM PST",
+   "sim_peak_q_m3s": 29.7,
+   "obs_peak_rise_m": 0.3,
+   "obs_peak_pst": "Dec 1 4:30 AM PST",
+   "peak_timing_err_min": 595.0,
+   "rise_ratio_sim_over_obs": 3.32
+  },
+  {
+   "id": "USGS11085000",
+   "name": "San Gabriel R bl Santa Fe Dam",
+   "lat": 34.11223,
+   "lon": -117.96951,
+   "flag": null,
+   "sim_peak_depth_m": 0.04,
+   "sim_peak_pst": "Dec 1 7:00 PM PST",
+   "sim_peak_q_m3s": 0.0
+  },
+  {
+   "id": "USGS11087020",
+   "name": "San Gabriel R ab Whittier Narrows Dam",
+   "lat": 34.03418,
+   "lon": -118.03812,
+   "flag": null,
+   "sim_peak_depth_m": 1.46,
+   "sim_peak_pst": "Dec 2 12:00 AM PST",
+   "sim_peak_q_m3s": 181.2,
+   "obs_peak_rise_m": 0.86,
+   "obs_peak_pst": "Dec 1 4:00 PM PST",
+   "peak_timing_err_min": 480.0,
+   "rise_ratio_sim_over_obs": 1.7,
+   "obs_peak_q_m3s": 265.9,
+   "q_ratio_sim_over_obs": 0.68
+  },
+  {
+   "id": "USGS11101250",
+   "name": "Rio Hondo ab Whittier Narrows Dam",
+   "lat": 34.05834,
+   "lon": -118.07173,
+   "flag": null,
+   "sim_peak_depth_m": 3.34,
+   "sim_peak_pst": "Dec 1 11:20 PM PST",
+   "sim_peak_q_m3s": 468.5,
+   "obs_peak_rise_m": 0.56,
+   "obs_peak_pst": "Dec 1 9:00 PM PST",
+   "peak_timing_err_min": 140.0,
+   "rise_ratio_sim_over_obs": 5.98,
+   "obs_peak_q_m3s": 66.0,
+   "q_ratio_sim_over_obs": 7.1
+  },
+  {
+   "id": "USGS11102300",
+   "name": "Rio Hondo bl Whittier Narrows Dam",
+   "lat": 34.01668,
+   "lon": -118.0884,
+   "flag": null,
+   "sim_peak_depth_m": 3.2,
+   "sim_peak_pst": "Dec 1 8:30 PM PST",
+   "sim_peak_q_m3s": 201.7,
+   "obs_peak_rise_m": 1.54,
+   "obs_peak_pst": "Dec 1 7:15 PM PST",
+   "peak_timing_err_min": 75.0,
+   "rise_ratio_sim_over_obs": 2.09,
+   "obs_peak_q_m3s": 286.0,
+   "q_ratio_sim_over_obs": 0.71
+  }
+ ],
+ "top_accumulators": [
+  {
+   "kind": "dam",
+   "name": "SAN GABRIEL DAM",
+   "peak_vol_m3": 6585065,
+   "peak_time_pst": "Dec 2 6:00 AM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "COGSWELL DAM",
+   "peak_vol_m3": 3518327,
+   "peak_time_pst": "Dec 2 6:00 AM PST"
+  },
+  {
+   "kind": "flood_control_basin",
+   "name": "Whittier Narrows Dam basin",
+   "peak_vol_m3": 2047564,
+   "peak_time_pst": "Dec 1 8:30 PM PST"
+  },
+  {
+   "kind": "spreading_ground",
+   "name": "IRWINDALE SPREADING BASIN",
+   "peak_vol_m3": 1923613,
+   "peak_time_pst": "Dec 2 6:00 AM PST"
+  },
+  {
+   "kind": "flood_control_basin",
+   "name": "Hansen Dam basin",
+   "peak_vol_m3": 1688058,
+   "peak_time_pst": "Dec 2 6:00 AM PST"
+  },
+  {
+   "kind": "flood_control_basin",
+   "name": "Sepulveda Dam basin",
+   "peak_vol_m3": 1124538,
+   "peak_time_pst": "Dec 1 4:00 PM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "PUDDINGSTONE DAM",
+   "peak_vol_m3": 820306,
+   "peak_time_pst": "Dec 2 6:00 AM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "dam 7",
+   "peak_vol_m3": 699213,
+   "peak_time_pst": "Dec 1 11:30 PM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "dam 1",
+   "peak_vol_m3": 580967,
+   "peak_time_pst": "Dec 1 6:15 PM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "MORRIS DAM",
+   "peak_vol_m3": 501042,
+   "peak_time_pst": "Dec 2 6:00 AM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "EATON WASH DAM",
+   "peak_vol_m3": 455550,
+   "peak_time_pst": "Dec 1 11:00 PM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "DEVILS GATE DAM",
+   "peak_vol_m3": 385615,
+   "peak_time_pst": "Dec 1 2:15 PM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "BIG DALTON DAM",
+   "peak_vol_m3": 375952,
+   "peak_time_pst": "Dec 2 3:00 AM PST"
+  },
+  {
+   "kind": "spreading_ground",
+   "name": "DOMINGUEZ GAP SPREADING GROUNDS",
+   "peak_vol_m3": 356714,
+   "peak_time_pst": "Dec 1 6:15 PM PST"
+  },
+  {
+   "kind": "spreading_ground",
+   "name": "BUENA VISTA SPREADING BASIN  ",
+   "peak_vol_m3": 341992,
+   "peak_time_pst": "Dec 2 1:30 AM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "PUDDINGSTONE DIV. DAM",
+   "peak_vol_m3": 316426,
+   "peak_time_pst": "Dec 1 10:45 PM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "PUDDINGSTON DIVERSION DAM",
+   "peak_vol_m3": 258219,
+   "peak_time_pst": "Dec 1 9:15 PM PST"
+  },
+  {
+   "kind": "spreading_ground",
+   "name": "PECK ROAD SPREADING BASIN ",
+   "peak_vol_m3": 240971,
+   "peak_time_pst": "Dec 1 11:30 PM PST"
+  },
+  {
+   "kind": "spreading_ground",
+   "name": "LITTLE DALTON SPREADING GROUNDS",
+   "peak_vol_m3": 240382,
+   "peak_time_pst": "Dec 1 9:00 PM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "dam 6",
+   "peak_vol_m3": 209916,
+   "peak_time_pst": "Dec 1 8:30 PM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "dam 10",
+   "peak_vol_m3": 202359,
+   "peak_time_pst": "Dec 1 7:15 PM PST"
+  },
+  {
+   "kind": "spreading_ground",
+   "name": "EATON WASH SPREADING GROUNDS ",
+   "peak_vol_m3": 193418,
+   "peak_time_pst": "Dec 1 10:45 PM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "SANTA ANITA DAM",
+   "peak_vol_m3": 186799,
+   "peak_time_pst": "Dec 1 9:45 PM PST"
+  },
+  {
+   "kind": "freeway_tile",
+   "name": "I 105 @ 33.9309,-118.3451",
+   "peak_vol_m3": 181016,
+   "peak_time_pst": "Dec 2 6:00 AM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "dam 8",
+   "peak_vol_m3": 165923,
+   "peak_time_pst": "Dec 1 5:45 PM PST"
+  },
+  {
+   "kind": "spreading_ground",
+   "name": "SAN DIMAS CANYON SPREADING GROUNDS",
+   "peak_vol_m3": 163809,
+   "peak_time_pst": "Dec 1 4:30 PM PST"
+  },
+  {
+   "kind": "spreading_ground",
+   "name": "BEN LOMOND SPREADING GROUNDS  Covina",
+   "peak_vol_m3": 159507,
+   "peak_time_pst": "Dec 1 10:15 PM PST"
+  },
+  {
+   "kind": "spreading_ground",
+   "name": "BIG DALTON SPREADING GROUNDS",
+   "peak_vol_m3": 153493,
+   "peak_time_pst": "Dec 1 9:00 PM PST"
+  },
+  {
+   "kind": "flood_control_basin",
+   "name": "Santa Fe Dam basin",
+   "peak_vol_m3": 147119,
+   "peak_time_pst": "Dec 2 6:00 AM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "dam 2",
+   "peak_vol_m3": 140355,
+   "peak_time_pst": "Dec 1 4:30 PM PST"
+  },
+  {
+   "kind": "spreading_ground",
+   "name": "SAN GABRIEL COASTAL BASIN SPREADING GROUNDS",
+   "peak_vol_m3": 135567,
+   "peak_time_pst": "Dec 2 12:30 AM PST"
+  },
+  {
+   "kind": "spreading_ground",
+   "name": "EATON SPREADING BASIN  San Gabriel",
+   "peak_vol_m3": 120918,
+   "peak_time_pst": "Dec 1 11:45 PM PST"
+  },
+  {
+   "kind": "spreading_ground",
+   "name": "FORBES SPREADING BASIN",
+   "peak_vol_m3": 120727,
+   "peak_time_pst": "Dec 1 11:45 PM PST"
+  },
+  {
+   "kind": "spreading_ground",
+   "name": "WALNUT WASH SPREADING BASIN",
+   "peak_vol_m3": 117383,
+   "peak_time_pst": "Dec 2 12:30 AM PST"
+  },
+  {
+   "kind": "freeway_tile",
+   "name": "CA 210 @ 34.1204,-117.7354",
+   "peak_vol_m3": 112992,
+   "peak_time_pst": "Dec 1 11:45 PM PST"
+  },
+  {
+   "kind": "debris_basin",
+   "name": "LAGUNA RETENTION BASIN",
+   "peak_vol_m3": 109019,
+   "peak_time_pst": "Dec 1 11:15 PM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "dam 9",
+   "peak_vol_m3": 108867,
+   "peak_time_pst": "Dec 1 7:15 PM PST"
+  },
+  {
+   "kind": "freeway_tile",
+   "name": "CA 210 @ 34.1195,-117.7733",
+   "peak_vol_m3": 104912,
+   "peak_time_pst": "Dec 2 4:30 AM PST"
+  },
+  {
+   "kind": "dam",
+   "name": "LIVE OAK DAM",
+   "peak_vol_m3": 89119,
+   "peak_time_pst": "Dec 1 7:45 PM PST"
+  },
+  {
+   "kind": "freeway_tile",
+   "name": "CA 210 @ 34.1197,-117.7678",
+   "peak_vol_m3": 88878,
+   "peak_time_pst": "Dec 2 4:15 AM PST"
+  }
+ ],
+ "top_reaches": [
+  {
+   "id": 243,
+   "name": "UNKNOWN",
+   "km0": 0.0,
+   "km1": 0.04,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 58.79,
+   "peak_time_pst": "Dec 1 9:30 PM PST",
+   "peak_vol_m3": 18227,
+   "bankfull_ratio": 26.48,
+   "lon": -118.30897,
+   "lat": 33.747
+  },
+  {
+   "id": 1956,
+   "name": "MAY OUTLET",
+   "km0": 0.0,
+   "km1": 0.15,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 42.14,
+   "peak_time_pst": "Dec 1 1:15 PM PST",
+   "peak_vol_m3": 9459,
+   "bankfull_ratio": 18.98,
+   "lon": -118.41004,
+   "lat": 34.31151
+  },
+  {
+   "id": 900,
+   "name": "LA CITY CHANNEL",
+   "km0": 0.0,
+   "km1": 0.05,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 23.63,
+   "peak_time_pst": "Dec 2 4:30 AM PST",
+   "peak_vol_m3": 5986,
+   "bankfull_ratio": 10.64,
+   "lon": -118.38634,
+   "lat": 34.12947
+  },
+  {
+   "id": 646,
+   "name": "BULL CREEK",
+   "km0": 0.0,
+   "km1": 1.02,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 17.3,
+   "peak_time_pst": "Dec 1 1:45 PM PST",
+   "peak_vol_m3": 17032,
+   "bankfull_ratio": 7.79,
+   "lon": -118.50008,
+   "lat": 34.28422
+  },
+  {
+   "id": 663,
+   "name": "ARROYO SECO CHANNEL - DEVILS GATE DAM TO L A RIVER",
+   "km0": 6.0,
+   "km1": 8.0,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 16.3,
+   "peak_time_pst": "Dec 2 6:00 AM PST",
+   "peak_vol_m3": 55261,
+   "bankfull_ratio": 7.34,
+   "lon": -118.20028,
+   "lat": 34.10129
+  },
+  {
+   "id": 1607,
+   "name": "PD 0164 - VALLECITO CHANNEL - GALE AVE AND",
+   "km0": 0.0,
+   "km1": 0.4,
+   "W": 2.4,
+   "D": 1.42,
+   "peak_depth_m": 10.29,
+   "peak_time_pst": "Dec 1 3:30 PM PST",
+   "peak_vol_m3": 1485,
+   "bankfull_ratio": 7.24,
+   "lon": -117.97303,
+   "lat": 34.01178
+  },
+  {
+   "id": 1268,
+   "name": "UNNAMED_635",
+   "km0": 0.0,
+   "km1": 0.23,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 14.43,
+   "peak_time_pst": "Dec 1 4:30 PM PST",
+   "peak_vol_m3": 18999,
+   "bankfull_ratio": 6.5,
+   "lon": -118.29637,
+   "lat": 34.19733
+  },
+  {
+   "id": 783,
+   "name": "LA CITY CHANNEL",
+   "km0": 0.0,
+   "km1": 0.03,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 13.53,
+   "peak_time_pst": "Dec 1 6:15 AM PST",
+   "peak_vol_m3": 3401,
+   "bankfull_ratio": 6.09,
+   "lon": -118.56399,
+   "lat": 34.29069
+  },
+  {
+   "id": 672,
+   "name": "LAGUNA CHANNEL",
+   "km0": 0.0,
+   "km1": 0.27,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 13.46,
+   "peak_time_pst": "Dec 1 11:15 PM PST",
+   "peak_vol_m3": 38849,
+   "bankfull_ratio": 6.06,
+   "lon": -118.16781,
+   "lat": 34.04671
+  },
+  {
+   "id": 515,
+   "name": "VERDUGO WASH",
+   "km0": 0.0,
+   "km1": 2.0,
+   "W": 13.7,
+   "D": 3.15,
+   "peak_depth_m": 18.08,
+   "peak_time_pst": "Dec 1 1:45 PM PST",
+   "peak_vol_m3": 47772,
+   "bankfull_ratio": 5.74,
+   "lon": -118.25707,
+   "lat": 34.22379
+  },
+  {
+   "id": 1350,
+   "name": "UNNAMED_786",
+   "km0": 0.0,
+   "km1": 0.05,
+   "W": 9.1,
+   "D": 2.6,
+   "peak_depth_m": 13.19,
+   "peak_time_pst": "Dec 1 6:15 PM PST",
+   "peak_vol_m3": 2422,
+   "bankfull_ratio": 5.07,
+   "lon": -117.89353,
+   "lat": 33.97455
+  },
+  {
+   "id": 666,
+   "name": "ARROYO SECO CHANNEL - DEVILS GATE DAM TO L A RIVER",
+   "km0": 0.0,
+   "km1": 2.0,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 11.19,
+   "peak_time_pst": "Dec 2 3:00 AM PST",
+   "peak_vol_m3": 38754,
+   "bankfull_ratio": 5.04,
+   "lon": -118.17048,
+   "lat": 34.17272
+  },
+  {
+   "id": 1443,
+   "name": "UNNAMED_966",
+   "km0": 0.0,
+   "km1": 0.18,
+   "W": 0.9,
+   "D": 0.3,
+   "peak_depth_m": 2.5,
+   "peak_time_pst": "Dec 1 1:30 PM PST",
+   "peak_vol_m3": 633,
+   "bankfull_ratio": 5.0,
+   "lon": -118.23725,
+   "lat": 34.23596
+  },
+  {
+   "id": 492,
+   "name": "UNKNOWN",
+   "km0": 0.0,
+   "km1": 0.04,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 9.92,
+   "peak_time_pst": "Dec 1 3:15 PM PST",
+   "peak_vol_m3": 3149,
+   "bankfull_ratio": 4.47,
+   "lon": -117.88871,
+   "lat": 33.9725
+  },
+  {
+   "id": 201,
+   "name": "UNKNOWN",
+   "km0": 0.0,
+   "km1": 0.07,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 9.77,
+   "peak_time_pst": "Dec 2 6:00 AM PST",
+   "peak_vol_m3": 4348,
+   "bankfull_ratio": 4.4,
+   "lon": -118.35278,
+   "lat": 33.81333
+  },
+  {
+   "id": 394,
+   "name": "UNKNOWN",
+   "km0": 0.0,
+   "km1": 0.31,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 9.25,
+   "peak_time_pst": "Dec 2 6:00 AM PST",
+   "peak_vol_m3": 10909,
+   "bankfull_ratio": 4.16,
+   "lon": -118.16238,
+   "lat": 34.00915
+  },
+  {
+   "id": 1744,
+   "name": "GOULD CYN CHANNEL",
+   "km0": 0.0,
+   "km1": 1.37,
+   "W": 2.4,
+   "D": 1.83,
+   "peak_depth_m": 7.15,
+   "peak_time_pst": "Dec 2 6:00 AM PST",
+   "peak_vol_m3": 10291,
+   "bankfull_ratio": 3.91,
+   "lon": -118.19042,
+   "lat": 34.20992
+  },
+  {
+   "id": 1830,
+   "name": "PD 0238 - ALVARADO CHANNEL",
+   "km0": 0.0,
+   "km1": 0.58,
+   "W": 1.5,
+   "D": 1.68,
+   "peak_depth_m": 6.52,
+   "peak_time_pst": "Dec 1 3:15 PM PST",
+   "peak_vol_m3": 5272,
+   "bankfull_ratio": 3.88,
+   "lon": -117.89087,
+   "lat": 33.98495
+  },
+  {
+   "id": 822,
+   "name": "LA CITY CHANNEL",
+   "km0": 0.0,
+   "km1": 0.11,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 8.51,
+   "peak_time_pst": "Dec 1 1:30 PM PST",
+   "peak_vol_m3": 2734,
+   "bankfull_ratio": 3.83,
+   "lon": -118.48684,
+   "lat": 34.06835
+  },
+  {
+   "id": 1972,
+   "name": "PROJECT NO 584",
+   "km0": 0.0,
+   "km1": 0.05,
+   "W": 2.7,
+   "D": 2.13,
+   "peak_depth_m": 8.11,
+   "peak_time_pst": "Dec 2 6:00 AM PST",
+   "peak_vol_m3": 8757,
+   "bankfull_ratio": 3.81,
+   "lon": -118.3538,
+   "lat": 33.80962
+  },
+  {
+   "id": 795,
+   "name": "LA CITY CHANNEL",
+   "km0": 0.0,
+   "km1": 0.07,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 8.2,
+   "peak_time_pst": "Dec 2 6:00 AM PST",
+   "peak_vol_m3": 1887,
+   "bankfull_ratio": 3.7,
+   "lon": -118.53123,
+   "lat": 34.14513
+  },
+  {
+   "id": 395,
+   "name": "UNKNOWN",
+   "km0": 0.0,
+   "km1": 0.2,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 8.14,
+   "peak_time_pst": "Dec 2 6:00 AM PST",
+   "peak_vol_m3": 15436,
+   "bankfull_ratio": 3.67,
+   "lon": -118.16318,
+   "lat": 34.07835
+  },
+  {
+   "id": 549,
+   "name": "ALHAMBRA WASH",
+   "km0": 0.0,
+   "km1": 2.0,
+   "W": 10.4,
+   "D": 3.35,
+   "peak_depth_m": 11.91,
+   "peak_time_pst": "Dec 1 11:15 PM PST",
+   "peak_vol_m3": 92917,
+   "bankfull_ratio": 3.56,
+   "lon": -118.11286,
+   "lat": 34.10122
+  },
+  {
+   "id": 1991,
+   "name": "BI 0587 LINE H",
+   "km0": 0.0,
+   "km1": 1.05,
+   "W": 0.3,
+   "D": 0.25,
+   "peak_depth_m": 1.77,
+   "peak_time_pst": "Dec 1 2:30 PM PST",
+   "peak_vol_m3": 14533,
+   "bankfull_ratio": 3.54,
+   "lon": -118.31234,
+   "lat": 33.84197
+  },
+  {
+   "id": 63,
+   "name": "UNKNOWN",
+   "km0": 0.0,
+   "km1": 0.38,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 7.85,
+   "peak_time_pst": "Dec 1 8:00 AM PST",
+   "peak_vol_m3": 18650,
+   "bankfull_ratio": 3.53,
+   "lon": -118.69571,
+   "lat": 34.15084
+  },
+  {
+   "id": 1298,
+   "name": "UNNAMED_697",
+   "km0": 0.0,
+   "km1": 0.03,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 7.57,
+   "peak_time_pst": "Dec 1 4:45 PM PST",
+   "peak_vol_m3": 2894,
+   "bankfull_ratio": 3.41,
+   "lon": -118.33306,
+   "lat": 33.78067
+  },
+  {
+   "id": 1250,
+   "name": "UNNAMED_592",
+   "km0": 0.0,
+   "km1": 0.28,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 7.46,
+   "peak_time_pst": "Dec 1 4:30 PM PST",
+   "peak_vol_m3": 7066,
+   "bankfull_ratio": 3.36,
+   "lon": -118.37207,
+   "lat": 33.92883
+  },
+  {
+   "id": 1939,
+   "name": "BI 0065 - DORCHESTER AVENUE CHANNEL",
+   "km0": 0.0,
+   "km1": 0.04,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 7.32,
+   "peak_time_pst": "Dec 1 5:30 PM PST",
+   "peak_vol_m3": 2898,
+   "bankfull_ratio": 3.3,
+   "lon": -118.16245,
+   "lat": 34.07009
+  },
+  {
+   "id": 2003,
+   "name": "MTD 0305 - LAGUNA CANYON WASH",
+   "km0": 0.0,
+   "km1": 0.64,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 7.3,
+   "peak_time_pst": "Dec 1 5:15 PM PST",
+   "peak_vol_m3": 47721,
+   "bankfull_ratio": 3.29,
+   "lon": -118.16523,
+   "lat": 34.05184
+  },
+  {
+   "id": 388,
+   "name": "UNKNOWN",
+   "km0": 0.0,
+   "km1": 0.16,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 7.2,
+   "peak_time_pst": "Dec 2 6:00 AM PST",
+   "peak_vol_m3": 13839,
+   "bankfull_ratio": 3.24,
+   "lon": -118.16942,
+   "lat": 33.79091
+  },
+  {
+   "id": 1445,
+   "name": "LINCOLN DEBRIS BASIN",
+   "km0": 0.0,
+   "km1": 0.02,
+   "W": 4.9,
+   "D": 1.37,
+   "peak_depth_m": 4.44,
+   "peak_time_pst": "Dec 2 6:00 AM PST",
+   "peak_vol_m3": 1272,
+   "bankfull_ratio": 3.24,
+   "lon": -118.15636,
+   "lat": 34.20292
+  },
+  {
+   "id": 535,
+   "name": "EAST CYN CHANNEL",
+   "km0": 0.0,
+   "km1": 1.09,
+   "W": 7.6,
+   "D": 3.2,
+   "peak_depth_m": 10.26,
+   "peak_time_pst": "Dec 2 1:30 AM PST",
+   "peak_vol_m3": 33167,
+   "bankfull_ratio": 3.21,
+   "lon": -118.44519,
+   "lat": 34.2677
+  },
+  {
+   "id": 1877,
+   "name": "LOPEZ CANYON CHANNEL",
+   "km0": 2.0,
+   "km1": 2.49,
+   "W": 4.3,
+   "D": 2.01,
+   "peak_depth_m": 6.42,
+   "peak_time_pst": "Dec 2 6:00 AM PST",
+   "peak_vol_m3": 4987,
+   "bankfull_ratio": 3.19,
+   "lon": -118.39195,
+   "lat": 34.27102
+  },
+  {
+   "id": 1637,
+   "name": "PD 2091",
+   "km0": 0.0,
+   "km1": 0.07,
+   "W": 7.9,
+   "D": 1.83,
+   "peak_depth_m": 5.81,
+   "peak_time_pst": "Dec 1 8:00 AM PST",
+   "peak_vol_m3": 2463,
+   "bankfull_ratio": 3.18,
+   "lon": -118.69656,
+   "lat": 34.15312
+  },
+  {
+   "id": 1940,
+   "name": "BI 0065 - DORCHESTER AVENUE CHANNEL",
+   "km0": 0.0,
+   "km1": 0.04,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 7.02,
+   "peak_time_pst": "Dec 1 5:30 PM PST",
+   "peak_vol_m3": 702,
+   "bankfull_ratio": 3.16,
+   "lon": -118.16245,
+   "lat": 34.07009
+  },
+  {
+   "id": 383,
+   "name": "UNKNOWN",
+   "km0": 0.0,
+   "km1": 0.04,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 6.98,
+   "peak_time_pst": "Dec 2 6:00 AM PST",
+   "peak_vol_m3": 3067,
+   "bankfull_ratio": 3.15,
+   "lon": -118.17142,
+   "lat": 33.79342
+  },
+  {
+   "id": 461,
+   "name": "UNKNOWN",
+   "km0": 0.0,
+   "km1": 1.75,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 6.99,
+   "peak_time_pst": "Dec 1 3:30 PM PST",
+   "peak_vol_m3": 55268,
+   "bankfull_ratio": 3.15,
+   "lon": -118.0035,
+   "lat": 33.91975
+  },
+  {
+   "id": 1941,
+   "name": "BI 0065 - DORCHESTER AVENUE CHANNEL",
+   "km0": 0.0,
+   "km1": 0.11,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 6.98,
+   "peak_time_pst": "Dec 1 5:30 PM PST",
+   "peak_vol_m3": 8203,
+   "bankfull_ratio": 3.14,
+   "lon": -118.16206,
+   "lat": 34.07065
+  },
+  {
+   "id": 1942,
+   "name": "BI 0065 - DORCHESTER AVENUE CHANNEL",
+   "km0": 0.0,
+   "km1": 0.11,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 6.97,
+   "peak_time_pst": "Dec 1 5:30 PM PST",
+   "peak_vol_m3": 1967,
+   "bankfull_ratio": 3.14,
+   "lon": -118.16206,
+   "lat": 34.07065
+  },
+  {
+   "id": 386,
+   "name": "UNKNOWN",
+   "km0": 0.0,
+   "km1": 0.03,
+   "W": 6.0,
+   "D": 2.22,
+   "peak_depth_m": 6.95,
+   "peak_time_pst": "Dec 2 6:00 AM PST",
+   "peak_vol_m3": 3476,
+   "bankfull_ratio": 3.13,
+   "lon": -118.17129,
+   "lat": 33.79337
+  }
+ ]
+}

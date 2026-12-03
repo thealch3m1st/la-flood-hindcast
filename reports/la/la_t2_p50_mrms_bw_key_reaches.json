@@ -1,0 +1,65 @@
+{
+ "reaches": [
+  {
+   "id": 43,
+   "name": "LOS ANGELES RIVER",
+   "pick": "LA River at I-710 (nearest reach, 0.3 km)",
+   "D": 6.0,
+   "W": 90.0,
+   "peak_depth_m": 3.139285087585449,
+   "bankfull_ratio": 0.5232141812642416,
+   "lon": -118.17078,
+   "lat": 33.96536,
+   "hours_over_bankfull": 0.0
+  },
+  {
+   "id": 51,
+   "name": "LOS ANGELES RIVER",
+   "pick": "LA River at Wardlow (nearest reach, 0.7 km)",
+   "D": 6.0,
+   "W": 90.0,
+   "peak_depth_m": 4.34707498550415,
+   "bankfull_ratio": 0.724512497584025,
+   "lon": -118.20538,
+   "lat": 33.82601,
+   "hours_over_bankfull": 0.0
+  },
+  {
+   "id": 1120,
+   "name": "COMPTON CREEK",
+   "pick": "Compton Creek (nearest to Greenleaf, 0.4 km)",
+   "D": 4.0,
+   "W": 30.0,
+   "peak_depth_m": 1.3218117952346802,
+   "bankfull_ratio": 0.33045294880867004,
+   "lon": -118.23754,
+   "lat": 33.89734,
+   "hours_over_bankfull": 0.0
+  },
+  {
+   "id": 1764,
+   "name": "RIO HONDO CHANNEL @ WHITTIER NARROWS DAM",
+   "pick": "Rio Hondo below Whittier Narrows (2.1 km)",
+   "D": 5.0,
+   "W": 60.0,
+   "peak_depth_m": 1.2667783498764038,
+   "bankfull_ratio": 0.25335566997528075,
+   "lon": -118.08427,
+   "lat": 34.01953,
+   "hours_over_bankfull": 0.0
+  },
+  {
+   "id": 1606,
+   "name": "RIO HONDO CHANNEL",
+   "pick": "Rio Hondo above Stewart and Gray (0.1 km)",
+   "D": 5.0,
+   "W": 60.0,
+   "peak_depth_m": 5.420932769775391,
+   "bankfull_ratio": 1.0841865539550781,
+   "lon": -118.17171,
+   "lat": 33.9362,
+   "hours_over_bankfull": 1.5
+  }
+ ],
+ "file": "/data/results/la/la_t2_p50_mrms_bw_channel_stage_key_reaches.png"
+}

@@ -1,0 +1,59 @@
+area,hits,misses,false_alarm_tiles,flooded_km2_ge30cm,media_n,media_w_hits,media_w_total
+North Long Beach,1,9,0,0.884,17,2.9,12.5
+Long Beach,2,4,2,2.498,11,2.4,4.5
+Canoga Park,0,0,7,0.791,,,
+Bell,2,4,0,0.264,7,0.3,3.3
+Diamond Bar,0,0,6,0.885,,,
+Sun Valley,2,1,1,0.191,5,1.8,1.8
+Pasadena,0,0,4,0.445,,,
+Azusa,0,0,4,0.617,,,
+Torrance,0,0,4,0.567,,,
+Cerritos,0,0,4,0.723,,,
+Wilmington,2,0,1,0.508,2,0.3,0.6
+Downtown LA,3,0,0,0.573,3,1.5,1.5
+North Hollywood,3,0,0,0.201,5,1.5,2.5
+West LA,2,0,1,0.785,4,1.8,1.8
+Carson,1,0,2,0.666,1,0.6,0.6
+Sunland-Tujunga,0,0,3,0.257,,,
+Pomona,0,0,3,0.339,,,
+LAX/Westchester,0,0,3,0.536,,,
+Compton,0,0,3,0.705,,,
+La Mirada,0,0,3,0.32,,,
+Bell Gardens,2,0,0,0.0,2,0.3,0.9
+Encino,2,0,0,0.061,8,4.2,5.2
+Santa Monica,1,0,1,1.388,5,1.5,1.5
+Gardena,1,0,1,0.867,1,0.6,0.6
+Malibu,1,0,1,0.056,2,0.3,0.9
+Sylmar,0,0,2,0.197,,,
+Northridge,0,0,2,0.29,,,
+Pacoima,0,0,2,0.236,,,
+Glendale,0,0,2,0.504,3,0.9,0.9
+Arcadia,0,0,2,0.225,,,
+Boyle Heights,0,0,2,0.444,,,
+Alhambra,0,0,2,0.497,,,
+El Monte,0,0,2,0.376,,,
+Culver City,0,0,2,1.177,1,0.3,0.3
+La Puente,0,0,2,0.549,,,
+Inglewood,0,0,2,0.498,,,
+Pico Rivera,0,0,2,0.341,,,
+Whittier,0,0,2,0.182,,,
+Hacienda Heights,0,0,2,0.205,,,
+Lakewood,0,0,2,0.502,,,
+San Pedro,0,0,2,0.193,,,
+Watts,1,0,0,0.0,1,0.0,0.3
+Hollywood,1,0,0,0.667,3,0.9,0.9
+Van Nuys,0,0,1,0.386,1,0.3,0.3
+Monrovia,0,0,1,0.116,,,
+Baldwin Park,0,0,1,0.315,,,
+West Covina,0,0,1,0.284,,,
+East LA,0,0,1,0.123,,,
+Montebello,0,0,1,0.12,,,
+Vernon,0,0,1,0.082,,,
+Commerce,0,0,1,1.245,,,
+Downey,0,0,1,0.087,,,
+Hawthorne,0,0,1,0.337,,,
+Paramount,0,0,1,0.059,,,
+Norwalk,0,0,1,0.085,,,
+Burbank,0,0,0,0.163,2,0.6,0.6
+Sherman Oaks,0,0,0,0.053,2,0.6,0.6
+South Gate,0,0,0,0.061,,,

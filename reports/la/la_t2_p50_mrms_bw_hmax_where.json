@@ -1,0 +1,176 @@
+{
+ "run": "la_t2_p50_mrms_bw",
+ "hmax_m": 58.78,
+ "i": 6545,
+ "j": 3534,
+ "lat": 33.74446,
+ "lon": -118.31944,
+ "ground_z_m": 100.42,
+ "water_surface_z_m": 159.2,
+ "local_rim_p90_z_m": 192.8,
+ "depression_depth_m": 92.38,
+ "cells_in_50m_window_ge5m": 3,
+ "cells_in_50m_window_ge20m": 3,
+ "component_thr_m": 29.39,
+ "component_cells": 3,
+ "component_area_m2": 300.0,
+ "component_capped": false,
+ "edge_dist_cells": 547,
+ "on_channel": true,
+ "on_freeway": false,
+ "on_ocean": false,
+ "ocean_within_3cells": false,
+ "nodata_nearby": false,
+ "counts_cells_ge": {
+  "0.1": 2947412,
+  "0.3": 1514852,
+  "1": 554295,
+  "5": 45274,
+  "10": 8935,
+  "20": 899,
+  "30": 147,
+  "40": 37
+ },
+ "kind_guess": "dem_pit_artifact",
+ "inside_accumulator": null,
+ "nearest_accumulators": [
+  {
+   "dist_km": 0.663,
+   "id": 437,
+   "kind": "debris_basin",
+   "name": "debris_basin 678",
+   "lon": -118.3183,
+   "lat": 33.73858,
+   "cells": 113
+  },
+  {
+   "dist_km": 2.012,
+   "id": 158,
+   "kind": "debris_basin",
+   "name": "debris_basin 187",
+   "lon": -118.3244,
+   "lat": 33.72687,
+   "cells": 113
+  },
+  {
+   "dist_km": 2.366,
+   "id": 455,
+   "kind": "debris_basin",
+   "name": "debris_basin 701",
+   "lon": -118.29563,
+   "lat": 33.75221,
+   "cells": 113
+  },
+  {
+   "dist_km": 2.597,
+   "id": 2844,
+   "kind": "freeway_tile",
+   "name": "I 110 @ 33.7475,-118.2916",
+   "lon": -118.29162,
+   "lat": 33.74748,
+   "cells": 166
+  },
+  {
+   "dist_km": 2.717,
+   "id": 2829,
+   "kind": "freeway_tile",
+   "name": "motorway @ 33.7515,-118.2913",
+   "lon": -118.29132,
+   "lat": 33.75146,
+   "cells": 303
+  },
+  {
+   "dist_km": 2.795,
+   "id": 2830,
+   "kind": "freeway_tile",
+   "name": "motorway @ 33.7497,-118.2899",
+   "lon": -118.2899,
+   "lat": 33.74968,
+   "cells": 114
+  },
+  {
+   "dist_km": 2.898,
+   "id": 2814,
+   "kind": "freeway_tile",
+   "name": "I 110 @ 33.7556,-118.2911",
+   "lon": -118.29114,
+   "lat": 33.7556,
+   "cells": 48
+  },
+  {
+   "dist_km": 2.924,
+   "id": 2845,
+   "kind": "freeway_tile",
+   "name": "CA 47 @ 33.7485,-118.2882",
+   "lon": -118.28823,
+   "lat": 33.74852,
+   "cells": 165
+  }
+ ],
+ "other_peaks_ge5m": [
+  {
+   "hmax_m": 58.78,
+   "i": 6545,
+   "j": 3534,
+   "lat": 33.74446,
+   "lon": -118.31944,
+   "ground_z_m": 100.42
+  },
+  {
+   "hmax_m": 42.78,
+   "i": 3733,
+   "j": 7963,
+   "lat": 34.00224,
+   "lon": -117.84383,
+   "ground_z_m": 129.55
+  },
+  {
+   "hmax_m": 42.12,
+   "i": 206,
+   "j": 2862,
+   "lat": 34.3152,
+   "lon": -118.40133,
+   "ground_z_m": 396.37
+  },
+  {
+   "hmax_m": 41.84,
+   "i": 3736,
+   "j": 7984,
+   "lat": 34.00198,
+   "lon": -117.84155,
+   "ground_z_m": 131.65
+  },
+  {
+   "hmax_m": 36.31,
+   "i": 1051,
+   "j": 6859,
+   "lat": 34.24321,
+   "lon": -117.96611,
+   "ground_z_m": 667.9
+  },
+  {
+   "hmax_m": 28.61,
+   "i": 1046,
+   "j": 6835,
+   "lat": 34.24364,
+   "lon": -117.96872,
+   "ground_z_m": 675.59
+  },
+  {
+   "hmax_m": 26.97,
+   "i": 4907,
+   "j": 3165,
+   "lat": 33.89172,
+   "lon": -118.3616,
+   "ground_z_m": -7.2
+  },
+  {
+   "hmax_m": 25.42,
+   "i": 5394,
+   "j": 4465,
+   "lat": 33.84928,
+   "lon": -118.22042,
+   "ground_z_m": -12.96
+  }
+ ]
+}

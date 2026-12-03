@@ -1,0 +1,160 @@
+{
+ "accumulators": [
+  {
+   "id": 19,
+   "name": "SAN GABRIEL DAM",
+   "kind": "dam",
+   "peak_vol_m3": 6585008.0,
+   "peak_hour": 26.0
+  },
+  {
+   "id": 20,
+   "name": "COGSWELL DAM",
+   "kind": "dam",
+   "peak_vol_m3": 3518314.25,
+   "peak_hour": 26.0
+  },
+  {
+   "id": 2,
+   "name": "Whittier Narrows Dam basin",
+   "kind": "flood_control_basin",
+   "peak_vol_m3": 2043729.25,
+   "peak_hour": 16.5
+  },
+  {
+   "id": 33,
+   "name": "IRWINDALE SPREADING BASIN",
+   "kind": "spreading_ground",
+   "peak_vol_m3": 1921727.5,
+   "peak_hour": 26.0
+  },
+  {
+   "id": 1,
+   "name": "Hansen Dam basin",
+   "kind": "flood_control_basin",
+   "peak_vol_m3": 1685720.875,
+   "peak_hour": 26.0
+  },
+  {
+   "id": 0,
+   "name": "Sepulveda Dam basin",
+   "kind": "flood_control_basin",
+   "peak_vol_m3": 1179359.375,
+   "peak_hour": 13.0
+  },
+  {
+   "id": 16,
+   "name": "PUDDINGSTONE DAM",
+   "kind": "dam",
+   "peak_vol_m3": 809981.125,
+   "peak_hour": 26.0
+  },
+  {
+   "id": 9,
+   "name": "dam 7",
+   "kind": "dam",
+   "peak_vol_m3": 686000.375,
+   "peak_hour": 20.0
+  },
+  {
+   "id": 4,
+   "name": "dam 1",
+   "kind": "dam",
+   "peak_vol_m3": 547457.0,
+   "peak_hour": 14.75
+  },
+  {
+   "id": 13,
+   "name": "MORRIS DAM",
+   "kind": "dam",
+   "peak_vol_m3": 501044.34375,
+   "peak_hour": 26.0
+  }
+ ],
+ "reaches": [
+  {
+   "id": 663,
+   "name": "ARROYO SECO CHANNEL - DEVILS GATE DAM TO L A RIVER",
+   "D": 2.22,
+   "W": 6.0,
+   "peak_depth_m": 16.319686889648438,
+   "bankfull_ratio": 7.351210310652449,
+   "lon": -118.20028,
+   "lat": 34.10129
+  },
+  {
+   "id": 515,
+   "name": "VERDUGO WASH",
+   "D": 3.15,
+   "W": 13.7,
+   "peak_depth_m": 18.08144187927246,
+   "bankfull_ratio": 5.740140279134115,
+   "lon": -118.25707,
+   "lat": 34.22379
+  },
+  {
+   "id": 578,
+   "name": "PACOIMA WASH",
+   "D": 1.87,
+   "W": 3.0,
+   "peak_depth_m": 5.475744247436523,
+   "bankfull_ratio": 2.928205479912579,
+   "lon": -118.43938,
+   "lat": 34.26854
+  },
+  {
+   "id": 1363,
+   "name": "EATON SPREADING BASIN  SAN GABRIEL",
+   "D": 1.83,
+   "W": 1.2,
+   "peak_depth_m": 5.134978771209717,
+   "bankfull_ratio": 2.8059993285298996,
+   "lon": -118.08237,
+   "lat": 34.12597
+  },
+  {
+   "id": 602,
+   "name": "EATON WASH - EATON DAM TO RIO HONDO WASH",
+   "D": 5.0,
+   "W": 60.0,
+   "peak_depth_m": 13.746692657470703,
+   "bankfull_ratio": 2.7493385314941405,
+   "lon": -118.08165,
+   "lat": 34.12027
+  },
+  {
+   "id": 1949,
+   "name": "BELL CREEK - BELL CREEK S FORK TO S BRANCH",
+   "D": 2.01,
+   "W": 4.3,
+   "peak_depth_m": 4.329836368560791,
+   "bankfull_ratio": 2.15414744704517,
+   "lon": -118.63792,
+   "lat": 34.19636
+  },
+  {
+   "id": 1070,
+   "name": "SAN JOSE CRK - THOMPSON CRK TO U/S SAN GABRIEL RIV",
+   "D": 2.22,
+   "W": 6.0,
+   "peak_depth_m": 4.725825786590576,
+   "bankfull_ratio": 2.128750354320079,
+   "lon": -117.98267,
+   "lat": 34.02626
+  },
+  {
+   "id": 1995,
+   "name": "SAN GABRIEL RIVER @ SANTA FE DAM",
+   "D": 5.0,
+   "W": 60.0,
+   "peak_depth_m": 8.605148315429688,
+   "bankfull_ratio": 1.7210296630859374,
+   "lon": -117.96483,
+   "lat": 34.11672
+  }
+ ],
+ "files": [
+  "/data/results/la/la_t2_p50_mrms_bw_accumulators_volume.png",
+  "/data/results/la/la_t2_p50_mrms_bw_channel_stage.png"
+ ]
+}
