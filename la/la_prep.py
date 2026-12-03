@@ -11,7 +11,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 T0=time.time()
 def log(*a): print(f"[{time.time()-T0:6.0f}s]",*a,flush=True)
-D="/data/la"; S=f"{D}/src"; O=f"{D}/inputs"; os.makedirs(O,exist_ok=True)
+D="/data/la"; S=f"{D}/src"; O=f"{D}/"+os.environ.get("LA_OUT","inputs"); os.makedirs(O,exist_ok=True)
 src=rasterio.open(f"{D}/la_dem10.tif"); z=src.read(1); tr=src.transform; ny,nx=z.shape; dx=10.0
 fwd=Transformer.from_crs("EPSG:4326","EPSG:26911",always_xy=True); inv=Transformer.from_crs("EPSG:26911","EPSG:4326",always_xy=True)
 x0,y1=tr.c,tr.f
@@ -31,7 +31,7 @@ for f in ch:
     W=p.get("WIDTH"); Dh=p.get("DIAMETER_HEIGHT")
     Wm=W*0.0254 if W and 0<W<9000 else None; Dm=Dh*0.0254 if Dh and 0<Dh<9000 else None
     for key,w,d in OVR:
-        if key in nm: Wm,Dm=float(w),float(d)
+        if nm.startswith(key) and "BRANCH" not in nm: Wm,Dm=float(w),float(d)  # v2: main stems only (v1 matched tributaries named "... TO RIO HONDO")
     if Wm is None: Wm=6.0
     if Dm is None: Dm=float(np.clip(0.12*Wm+1.5,1.5,6.0))
     g=stransform(lambda x,y,zz=None: fwd.transform(x,y),shape(f["geometry"]))
