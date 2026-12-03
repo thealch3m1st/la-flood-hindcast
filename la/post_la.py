@@ -8,7 +8,10 @@ from pyproj import Transformer
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib import colors
 from PIL import Image
-D="/data"; I=f"{D}/la/inputs"; VD=f"{D}/viewer/data"; R=f"{D}/results/la"
+D="/data"
+# v2: a run made with --inputs <dir> is post-processed against that inputs dir (reaches, gauges, masks)
+_inp=json.load(open(f"{D}/runs/{sys.argv[1]}/run.json"))["args"].get("inputs","inputs") if sys.argv[1:] and os.path.exists(f"{D}/runs/{sys.argv[1]}/run.json") else "inputs"
+I=f"{D}/la/{_inp}"; VD=f"{D}/viewer/data"; R=f"{D}/results/la"
 for p in [VD,R,f"{R}/geotiff",f"{R}/maps",f"{VD}/la"]: os.makedirs(p,exist_ok=True)
 SRC="EPSG:26911"; T0=dtm.datetime(2026,12,1,12,0,tzinfo=dtm.timezone.utc)
 def iso(tmin): return (T0+dtm.timedelta(minutes=float(tmin))).strftime("%Y-%m-%dT%H:%MZ")
