@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LA flood model: live forecast</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body{margin:0;font:14px/1.4 system-ui,sans-serif;color:#111;background:#f6f7f9}
+header{padding:10px 14px;background:#0b2545;color:#fff}header a{color:#9fd3ff}
+#wrap{display:flex;flex-wrap:wrap}#map{flex:1 1 560px;height:78vh;min-height:420px}
+#side{flex:1 1 360px;max-height:78vh;overflow:auto;padding:8px 12px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:4px;text-align:left;vertical-align:top}
+.fw{color:#b00020;font-weight:600}.muted{color:#666}.pill{display:inline-block;padding:1px 6px;border-radius:8px;background:#eee;margin-right:4px}
+</style></head><body>
+<header><b>LA flood model: live forecast</b> &middot; <span id="cyc">loading…</span> &middot; <a href="../">project</a> &middot; <a href="../3d/">3D</a> &middot; <a href="../map/">hindcast map</a>
+<div class="muted" style="color:#cfe">Experimental research model, not an official warning. Follow NWS and Caltrans for real decisions.</div></header>
+<div id="wrap"><div id="map"></div><div id="side"><div id="sum"></div><h3>Freeway alerts</h3><table id="fw"></table><h3>Street alerts</h3><table id="st"></table></div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map=L.map('map').setView([33.98,-118.2],10);
+L.tileLayer('https://{s}.basemap.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:17}).addTo(map);
+const lead=m=>m<=0?'now':(m<60?m+' min':(m/60).toFixed(1)+' h');
+const row=a=>`<tr><td class="${a.kind=='freeway'?'fw':''}">${a.name}</td><td>${a.already_wet?'wet now':'in '+lead(a.lead_min)}<br><span class="muted">${a.first_10cm_local}</span></td><td>${Math.round(a.probability*100)}%</td><td>${a.max_depth_m.toFixed(2)} m</td><td>${a.confirmed_by.length?'reported':''}</td></tr>`;
+const hdr='<tr><th>Where</th><th>First 10 cm</th><th>Chance</th><th>Max</th><th></th></tr>';
+Promise.all([fetch('data/status.json').then(r=>r.json()),fetch('data/alerts.json').then(r=>r.json())]).then(([s,al])=>{
+  document.getElementById('cyc').textContent=`cycle ${s.cycle_local} (${s.mode}${s.mode=='replay'?': past storm replayed as if live':''}), forecast +${s.horizon_h} h`;
+  const w=Object.entries(s.weights||{}).map(([k,v])=>`<span class="pill">${k.replace('p710_','I-710 pumps ')}%: ${(v*100).toFixed(0)}%</span>`).join('');
+  document.getElementById('sum').innerHTML=`<p>Rain so far ${s.rain.observed_mm_basin_mean} mm (basin mean), next ${s.horizon_h} h HRRR ${s.rain.forecast_mm} mm${s.rain.forecast_scale!=1?' x'+s.rain.forecast_scale+' (gauge nudge)':''}.</p><p>Ensemble weights from ${s.reports_scored} reports so far: ${w}</p>`;
+  if(s.maxdepth) L.imageOverlay('data/'+s.maxdepth.url,s.maxdepth.bounds,{opacity:.85}).addTo(map);
+  const fw=al.alerts.filter(a=>a.kind=='freeway'), st=al.alerts.filter(a=>a.kind!='freeway').slice(0,60);
+  document.getElementById('fw').innerHTML=hdr+(fw.map(row).join('')||'<tr><td colspan=5>none</td></tr>');
+  document.getElementById('st').innerHTML=hdr+(st.map(row).join('')||'<tr><td colspan=5>none</td></tr>');
+  al.alerts.forEach(a=>L.circleMarker([a.lat,a.lon],{radius:a.kind=='freeway'?7:5,color:a.kind=='freeway'?'#b00020':'#1f5fd6',weight:2,fillOpacity:Math.max(.2,a.probability)})
+    .bindPopup(`<b>${a.name}</b><br>${a.already_wet?'wet now':'first 10 cm in '+lead(a.lead_min)} (${a.first_10cm_local})<br>chance ${Math.round(a.probability*100)}%, max ${a.max_depth_m} m`).addTo(map));
+}).catch(e=>{document.getElementById('cyc').textContent='no live cycle published yet'});
+</script></body></html>
