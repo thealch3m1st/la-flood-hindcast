@@ -26,7 +26,8 @@ n2x=torch.nn.functional.pad(n2,(1,1),mode="replicate"); n2x=0.5*(n2x[:,:-1]+n2x[
 n2y=torch.nn.functional.pad(n2[None],(0,0,1,1),mode="replicate")[0]; n2y=0.5*(n2y[:-1]+n2y[1:]); del nn,n2
 C=torch.tensor(np.load(f"{I}/C.npy").astype(np.float32),device=dev); perv=C<0.85
 if a.c_nat>=0: C=torch.where(perv,torch.full_like(C,a.c_nat),C)
-if a.rain_npz: RZ=np.load(a.rain_npz); RA=RZ["rain"].astype(np.float32)*a.rain_scale; dtr=float(RZ["dt_s"])
+T0UTC=M.get("t0_utc","2026-12-01T12:00")
+if a.rain_npz: RZ=np.load(a.rain_npz); RA=RZ["rain"].astype(np.float32)*a.rain_scale; dtr=float(RZ["dt_s"]); T0UTC=str(RZ["t0_utc"]) if "t0_utc" in RZ else T0UTC
 else: RA=V["rain"].astype(np.float32)*a.rain_scale; dtr=float(M.get("dt_rain_s",900))
 nrain=RA.shape[0]
 # initial abstraction on the rain grid: fraction of each block's rain left after the first ia_mm (cumulative from event start)
@@ -108,12 +109,13 @@ def save_state(path):
     os.replace(tmp,path); print(f"STATE {path} t={t/3600:.3f} h",flush=True)
 saved=False; dt20=0.0
 D100=[];U200=[];V200=[];RV=[];RD=[];AV=[];OW=[];OF=[];OQ=[];GS=[];PS=[]
+KB1=int(round(100/dx)); KB2=int(round(200/dx))  # frames stay on the 100 m / 200 m grids at any dx
 def block(x,k): return torch.nn.functional.avg_pool2d(x[None,None],k,ceil_mode=True)[0,0]
 def snapshot():
     global oin
-    if a.frames: D100.append(block(h,10).half().cpu().numpy())
-    qxc=0.5*(qx[:,:-1]+qx[:,1:]); qyc=0.5*(qy[:-1,:]+qy[1:,:]); hb=block(h,20); m=hb>0.01
-    if a.frames: U200.append(torch.where(m,block(qxc,20)/hb.clamp(min=0.01),torch.zeros_like(hb)).half().cpu().numpy()); V200.append(torch.where(m,-block(qyc,20)/hb.clamp(min=0.01),torch.zeros_like(hb)).half().cpu().numpy())
+    if a.frames: D100.append(block(h,KB1).half().cpu().numpy())
+    qxc=0.5*(qx[:,:-1]+qx[:,1:]); qyc=0.5*(qy[:-1,:]+qy[1:,:]); hb=block(h,KB2); m=hb>0.01
+    if a.frames: U200.append(torch.where(m,block(qxc,KB2)/hb.clamp(min=0.01),torch.zeros_like(hb)).half().cpu().numpy()); V200.append(torch.where(m,-block(qyc,KB2)/hb.clamp(min=0.01),torch.zeros_like(hb)).half().cpu().numpy())
     hv=h.view(-1); hr=hv[ridx]
     RV.append(torch.zeros(nr,device=dev,dtype=torch.float64).index_add_(0,rid,(hr*A).double()).float().cpu().numpy())
     RD.append(torch.zeros(nr,device=dev).scatter_reduce(0,rid,hr,reduce="amax",include_self=True).cpu().numpy())
@@ -161,6 +163,6 @@ if a.frames: np.savez_compressed(f"{o}/depth_100m_15min.npz",depth=np.stack(D100
 np.save(f"{o}/hmax.npy",hmax.cpu().numpy().astype(np.float16)); np.save(f"{o}/tfirst10_min.npy",tfirst10.cpu().numpy().astype(np.float16))
 np.savez_compressed(f"{o}/series.npz",reach_vol=np.stack(RV),reach_dmax=np.stack(RD),acc_vol=np.stack(AV),out_wse=np.stack(OW),out_f=np.stack(OF),out_q=np.stack(OQ),
     gauge=np.stack(GS),points=np.stack(PS),t_sub_s=t_sub.cpu().numpy(),t_rev_s=t_rev.cpu().numpy(),t_half_s=t_half.cpu().numpy())
-mb=dict(t_start_h=t_start/3600,vol_initial_m3=h0_vol,vol_deep_storage_m3=vv["deep"],vol_rain_m3=vv["rain"],vol_inlet_m3=vv["inlet"],vol_drain_lost_m3=vv["lost"],vol_pump_m3=vv["pump"],vol_ocean_m3=vv["ocean"],vol_boundary_out_m3=vv["bnd"],vol_stored_m3=vs,
+mb=dict(t0_utc=T0UTC,dx=dx,t_start_h=t_start/3600,vol_initial_m3=h0_vol,vol_deep_storage_m3=vv["deep"],vol_rain_m3=vv["rain"],vol_inlet_m3=vv["inlet"],vol_drain_lost_m3=vv["lost"],vol_pump_m3=vv["pump"],vol_ocean_m3=vv["ocean"],vol_boundary_out_m3=vv["bnd"],vol_stored_m3=vs,
   mass_error_m3=vv["rain"]-vv["lost"]-vv["pump"]-vv["ocean"]-vv["bnd"]-vv["deep"]-vs,steps=nstep,wall_s=wall,sim_hours=a.hours,args=vars(a),gpu=torch.cuda.get_device_name(0),torch=torch.__version__)
 json.dump(mb,open(f"{o}/run.json","w"),indent=1); print("DONE",json.dumps(mb),flush=True)
