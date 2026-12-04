@@ -1,11 +1,12 @@
 """Turn member forecast outputs into flood alerts with lead time, and score members against reports so far.
-Freeway alert: an OSM freeway 500 m tile with >=0.05 ha of freeway cells >=0.15 m deep.
-Street alert: a 500 m tile with >=0.2 ha of urban, non-channel, non-freeway cells >=0.30 m deep
+Freeway alert: an OSM freeway 500 m tile with >=FW_HA (0.25 ha) of freeway cells >=0.15 m deep.
+Street alert: a 500 m tile with >=ST_HA (1 ha) of urban, non-channel, non-freeway cells >=0.30 m deep
 (dams, debris basins, spreading grounds and deep storage excluded; flood-control basins tagged 'basin').
 Predicted time = when that area first passed 10 cm (tfirst10). Lead = predicted time - cycle time."""
 import numpy as np, json, ast, math, datetime as dt
 from pyproj import Transformer
 from common import LA, iso, pt, utc
+FW_HA=0.25; ST_HA=1.0  # Dec 1 replay: 0.05/0.2 ha flagged ~800 freeway and ~2900 street tiles at 20 m
 class Domain:
     def __init__(self,inputs):
         I=f"{LA}/{inputs}"; self.M=M=json.load(open(f"{I}/meta.json")); V=np.load(f"{I}/vec.npz")
@@ -35,13 +36,13 @@ class Domain:
         return ii[sel]*self.nx+jj[sel]
 def member_tiles(Dm,hmax,tf):
     out={}; h=hmax.ravel(); t=tf.ravel()
-    kf=max(int(math.ceil(500/Dm.A)),1)
+    kf=max(int(math.ceil(FW_HA*1e4/Dm.A)),1)
     for name,idx in Dm.ftiles:
         w=idx[h[idx]>=0.15]
         if len(w)<kf: continue
         tt=np.sort(np.nan_to_num(t[w],nan=1e9)); la,lo=Dm.ll(idx); ref=name.split(" @ ")[0]
         out["fw:"+name]=dict(kind="freeway",name=f"{ref} near {Dm.place(la,lo)}",ref=ref,lat=la,lon=lo,t_min=float(tt[kf-1]),max_m=round(float(np.percentile(h[w],95)),2),area_ha=round(len(w)*Dm.A/1e4,2))
-    ks=max(int(math.ceil(2000/Dm.A)),1); hv=h[Dm.s_idx]; m=hv>=0.30
+    ks=max(int(math.ceil(ST_HA*1e4/Dm.A)),1); hv=h[Dm.s_idx]; m=hv>=0.30
     if m.any():
         tl=Dm.s_tile[m]; cnt=np.bincount(tl)
         for T_ in np.nonzero(cnt>=ks)[0]:
