@@ -47,7 +47,7 @@ for rd in sorted(glob.glob("/runs/*_*")):
     json.dump({"stamp": stamp}, open(f"{outd}/done.json", "w"))
     D.update(dict(x0=tr[2], y0=tr[5], dx=dx, dy=dy, nx=nx, ny=ny))
     D.setdefault("runs", [])
-    D["runs"] = [r for r in D["runs"] if r["id"] != name] + [dict(id=name, label=name.replace("_", " "), frames=T, t0="2026-12-01T12:00:00Z", dtMin=15, dmax=DMAX, vmax=VMAX,
+    D["runs"] = [r for r in D["runs"] if r["id"] != name] + [dict(id=name, label=rj_.get("label") or name.replace("_", " "), frames=T, t0=(rj_.get("frames_t0_utc") or "2026-12-01T12:00Z").replace("Z", ":00Z") if rj_.get("frames_t0_utc") else "2026-12-01T12:00:00Z", dtMin=15, dmax=DMAX, vmax=VMAX,
         flow="solver" if has_uv else "derived from water-surface slope (Manning n=0.035), not solver output", hmax=float(fr.max()), vol=vol, peak=peak, stamp=int(stamp), tier=rj_.get("args", {}).get("tier"), pump=rj_.get("args", {}).get("pump"),
         status="finished", volRain=rj_.get("vol_rain_m3"), volStored=rj_.get("vol_stored_m3"))]
 
@@ -77,6 +77,6 @@ for rd in sorted(glob.glob("/runs/la_*")):
         Image.fromarray(img, "RGBA").save(f"{outd}/f{t:03d}.png", compress_level=6)
     vol = [round(float(np.nansum(np.nan_to_num(fr[t]))*1e4)) for t in range(T)]; json.dump({"stamp": stamp}, open(f"{outd}/done.json", "w"))
     D = idx["domains"].setdefault("la", {}); D.update(dict(x0=342440.0, y0=3800060.0, dx=100.0, dy=100.0, nx=nx, ny=ny, hole=True)); D["runs"] = [r for r in D.get("runs", []) if r["id"] != name] + [dict(
-        id=name, label=name.replace("_", " "), frames=T, t0="2026-12-01T12:00:00Z", dtMin=15, dmax=DMAX, vmax=VMAX, flow="solver (200 m block velocity)", hmax=float(fr.max()), vol=vol, peak=int(np.argmax(vol)), stamp=int(stamp),
+        id=name, label=rj_.get("label") or name.replace("_", " "), frames=T, t0=(rj_.get("frames_t0_utc") or "2026-12-01T12:00Z").replace("Z", ":00Z") if rj_.get("frames_t0_utc") else "2026-12-01T12:00:00Z", dtMin=15, dmax=DMAX, vmax=VMAX, flow="solver (200 m block velocity)", hmax=float(fr.max()), vol=vol, peak=int(np.argmax(vol)), stamp=int(stamp),
         tier=rj_.get("args", {}).get("tier"), pump=rj_.get("args", {}).get("pump"), status="finished", acc=la_acc(rd, T), volRain=rj_.get("vol_rain_m3"), volStored=rj_.get("vol_stored_m3"))]
 os.makedirs(f"{OUT}/water", exist_ok=True); json.dump(idx, open(f"{OUT}/water/index.json", "w"), separators=(",", ":")); print("WATER_OK", json.dumps(idx)[:400], flush=True)
