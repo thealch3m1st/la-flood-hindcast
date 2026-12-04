@@ -1,0 +1,769 @@
+{
+ "media_rows_v3": 242,
+ "new_in_v3": 41,
+ "newly_placed_from_v2_unplaced": 11,
+ "new_by_confidence": {
+  "high": 15,
+  "med": 13,
+  "low": 9,
+  "unplaced": 4
+ },
+ "new_by_evidence": {
+  "flood": 24,
+  "channel": 8,
+  "shallow": 5,
+  "basin": 3,
+  "coastal": 1
+ },
+ "placed_by_confidence": {
+  "low": 11
+ },
+ "new_scored": 34,
+ "placed_scored": 9,
+ "runs": {
+  "la_t2_p0_mrms_bw": {
+   "all_flood": {
+    "n": 115,
+    "hits": 105,
+    "rate": 0.913,
+    "weighted": 0.912
+   },
+   "old_v2": {
+    "n": 86,
+    "hits": 81,
+    "rate": 0.942,
+    "weighted": 0.95
+   },
+   "new": {
+    "n": 20,
+    "hits": 16,
+    "rate": 0.8,
+    "weighted": 0.803
+   },
+   "newly_placed": {
+    "n": 9,
+    "hits": 8,
+    "rate": 0.889,
+    "weighted": 0.889
+   },
+   "new_plus_placed": {
+    "n": 29,
+    "hits": 24,
+    "rate": 0.828,
+    "weighted": 0.817
+   },
+   "hit_anytime": {
+    "all": 0.957,
+    "old": 0.977,
+    "new": 0.9
+   },
+   "strict_wet_frac_ge_10pct": {
+    "all": 0.33,
+    "old": 0.395,
+    "new": 0.2
+   },
+   "median_wet_frac": {
+    "old": 0.073,
+    "new": 0.038
+   },
+   "by_conf": {
+    "high": {
+     "all": {
+      "n": 17,
+      "hits": 16,
+      "rate": 0.941,
+      "weighted": 0.941
+     },
+     "new": {
+      "n": 7,
+      "hits": 6,
+      "rate": 0.857,
+      "weighted": 0.857
+     }
+    },
+    "med": {
+     "all": {
+      "n": 42,
+      "hits": 37,
+      "rate": 0.881,
+      "weighted": 0.881
+     },
+     "new": {
+      "n": 11,
+      "hits": 8,
+      "rate": 0.727,
+      "weighted": 0.727
+     }
+    },
+    "low": {
+     "all": {
+      "n": 56,
+      "hits": 52,
+      "rate": 0.929,
+      "weighted": 0.929
+     },
+     "new": {
+      "n": 2,
+      "hits": 2,
+      "rate": 1.0,
+      "weighted": 1.0
+     }
+    }
+   },
+   "by_area": {
+    "Bell": {
+     "n": 7,
+     "hits": 7,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Carson": {
+     "n": 6,
+     "hits": 6,
+     "new_n": 5,
+     "new_hits": 5
+    },
+    "Downtown LA": {
+     "n": 3,
+     "hits": 3,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Encino": {
+     "n": 8,
+     "hits": 8,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Gardena": {
+     "n": 2,
+     "hits": 2,
+     "new_n": 1,
+     "new_hits": 1
+    },
+    "Glendale": {
+     "n": 3,
+     "hits": 3,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Hollywood": {
+     "n": 3,
+     "hits": 3,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Huntington Park": {
+     "n": 1,
+     "hits": 0,
+     "new_n": 1,
+     "new_hits": 0
+    },
+    "Long Beach": {
+     "n": 12,
+     "hits": 10,
+     "new_n": 1,
+     "new_hits": 1
+    },
+    "Malibu": {
+     "n": 3,
+     "hits": 2,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "North Hollywood": {
+     "n": 7,
+     "hits": 6,
+     "new_n": 2,
+     "new_hits": 1
+    },
+    "North Long Beach": {
+     "n": 23,
+     "hits": 23,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Santa Monica": {
+     "n": 5,
+     "hits": 5,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Sherman Oaks": {
+     "n": 3,
+     "hits": 3,
+     "new_n": 1,
+     "new_hits": 1
+    },
+    "Sun Valley": {
+     "n": 13,
+     "hits": 11,
+     "new_n": 7,
+     "new_hits": 5
+    },
+    "Vernon": {
+     "n": 1,
+     "hits": 1,
+     "new_n": 1,
+     "new_hits": 1
+    },
+    "West LA": {
+     "n": 4,
+     "hits": 4,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Wilmington": {
+     "n": 3,
+     "hits": 2,
+     "new_n": 1,
+     "new_hits": 1
+    }
+   },
+   "non_flood_evidence": {
+    "basin": {
+     "n": 3,
+     "sim_wet_by_t30": 3,
+     "median_sim_depth_win_max_m": 0.91
+    },
+    "channel": {
+     "n": 6,
+     "sim_wet_by_t30": 6,
+     "median_sim_depth_win_max_m": 1.83
+    },
+    "coastal": {
+     "n": 1,
+     "sim_wet_by_t30": 1,
+     "median_sim_depth_win_max_m": 2.54
+    },
+    "shallow": {
+     "n": 4,
+     "sim_wet_by_t30": 3,
+     "median_sim_depth_win_max_m": 1.58
+    }
+   }
+  },
+  "la_t2_p50_mrms_bw": {
+   "all_flood": {
+    "n": 115,
+    "hits": 99,
+    "rate": 0.861,
+    "weighted": 0.861
+   },
+   "old_v2": {
+    "n": 86,
+    "hits": 76,
+    "rate": 0.884,
+    "weighted": 0.886
+   },
+   "new": {
+    "n": 20,
+    "hits": 16,
+    "rate": 0.8,
+    "weighted": 0.803
+   },
+   "newly_placed": {
+    "n": 9,
+    "hits": 7,
+    "rate": 0.778,
+    "weighted": 0.778
+   },
+   "new_plus_placed": {
+    "n": 29,
+    "hits": 23,
+    "rate": 0.793,
+    "weighted": 0.799
+   },
+   "hit_anytime": {
+    "all": 0.939,
+    "old": 0.953,
+    "new": 0.9
+   },
+   "strict_wet_frac_ge_10pct": {
+    "all": 0.235,
+    "old": 0.279,
+    "new": 0.15
+   },
+   "median_wet_frac": {
+    "old": 0.054,
+    "new": 0.037
+   },
+   "by_conf": {
+    "high": {
+     "all": {
+      "n": 17,
+      "hits": 16,
+      "rate": 0.941,
+      "weighted": 0.941
+     },
+     "new": {
+      "n": 7,
+      "hits": 6,
+      "rate": 0.857,
+      "weighted": 0.857
+     }
+    },
+    "med": {
+     "all": {
+      "n": 42,
+      "hits": 33,
+      "rate": 0.786,
+      "weighted": 0.786
+     },
+     "new": {
+      "n": 11,
+      "hits": 8,
+      "rate": 0.727,
+      "weighted": 0.727
+     }
+    },
+    "low": {
+     "all": {
+      "n": 56,
+      "hits": 50,
+      "rate": 0.893,
+      "weighted": 0.893
+     },
+     "new": {
+      "n": 2,
+      "hits": 2,
+      "rate": 1.0,
+      "weighted": 1.0
+     }
+    }
+   },
+   "by_area": {
+    "Bell": {
+     "n": 7,
+     "hits": 3,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Carson": {
+     "n": 6,
+     "hits": 6,
+     "new_n": 5,
+     "new_hits": 5
+    },
+    "Downtown LA": {
+     "n": 3,
+     "hits": 3,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Encino": {
+     "n": 8,
+     "hits": 8,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Gardena": {
+     "n": 2,
+     "hits": 2,
+     "new_n": 1,
+     "new_hits": 1
+    },
+    "Glendale": {
+     "n": 3,
+     "hits": 3,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Hollywood": {
+     "n": 3,
+     "hits": 3,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Huntington Park": {
+     "n": 1,
+     "hits": 0,
+     "new_n": 1,
+     "new_hits": 0
+    },
+    "Long Beach": {
+     "n": 12,
+     "hits": 10,
+     "new_n": 1,
+     "new_hits": 1
+    },
+    "Malibu": {
+     "n": 3,
+     "hits": 2,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "North Hollywood": {
+     "n": 7,
+     "hits": 6,
+     "new_n": 2,
+     "new_hits": 1
+    },
+    "North Long Beach": {
+     "n": 23,
+     "hits": 22,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Santa Monica": {
+     "n": 5,
+     "hits": 5,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Sherman Oaks": {
+     "n": 3,
+     "hits": 3,
+     "new_n": 1,
+     "new_hits": 1
+    },
+    "Sun Valley": {
+     "n": 13,
+     "hits": 11,
+     "new_n": 7,
+     "new_hits": 5
+    },
+    "Vernon": {
+     "n": 1,
+     "hits": 1,
+     "new_n": 1,
+     "new_hits": 1
+    },
+    "West LA": {
+     "n": 4,
+     "hits": 4,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Wilmington": {
+     "n": 3,
+     "hits": 2,
+     "new_n": 1,
+     "new_hits": 1
+    }
+   },
+   "non_flood_evidence": {
+    "basin": {
+     "n": 3,
+     "sim_wet_by_t30": 3,
+     "median_sim_depth_win_max_m": 0.91
+    },
+    "channel": {
+     "n": 6,
+     "sim_wet_by_t30": 6,
+     "median_sim_depth_win_max_m": 1.81
+    },
+    "coastal": {
+     "n": 1,
+     "sim_wet_by_t30": 1,
+     "median_sim_depth_win_max_m": 2.54
+    },
+    "shallow": {
+     "n": 4,
+     "sim_wet_by_t30": 3,
+     "median_sim_depth_win_max_m": 1.41
+    }
+   }
+  },
+  "la_t2_p50_mrms_nobw": {
+   "all_flood": {
+    "n": 115,
+    "hits": 80,
+    "rate": 0.696,
+    "weighted": 0.619
+   },
+   "old_v2": {
+    "n": 86,
+    "hits": 58,
+    "rate": 0.674,
+    "weighted": 0.561
+   },
+   "new": {
+    "n": 20,
+    "hits": 15,
+    "rate": 0.75,
+    "weighted": 0.761
+   },
+   "newly_placed": {
+    "n": 9,
+    "hits": 7,
+    "rate": 0.778,
+    "weighted": 0.778
+   },
+   "new_plus_placed": {
+    "n": 29,
+    "hits": 22,
+    "rate": 0.759,
+    "weighted": 0.763
+   },
+   "hit_anytime": {
+    "all": 0.791,
+    "old": 0.767,
+    "new": 0.85
+   },
+   "strict_wet_frac_ge_10pct": {
+    "all": 0.113,
+    "old": 0.128,
+    "new": 0.1
+   },
+   "median_wet_frac": {
+    "old": 0.02,
+    "new": 0.025
+   },
+   "by_conf": {
+    "high": {
+     "all": {
+      "n": 17,
+      "hits": 8,
+      "rate": 0.471,
+      "weighted": 0.471
+     },
+     "new": {
+      "n": 7,
+      "hits": 6,
+      "rate": 0.857,
+      "weighted": 0.857
+     }
+    },
+    "med": {
+     "all": {
+      "n": 42,
+      "hits": 23,
+      "rate": 0.548,
+      "weighted": 0.548
+     },
+     "new": {
+      "n": 11,
+      "hits": 7,
+      "rate": 0.636,
+      "weighted": 0.636
+     }
+    },
+    "low": {
+     "all": {
+      "n": 56,
+      "hits": 49,
+      "rate": 0.875,
+      "weighted": 0.875
+     },
+     "new": {
+      "n": 2,
+      "hits": 2,
+      "rate": 1.0,
+      "weighted": 1.0
+     }
+    }
+   },
+   "by_area": {
+    "Bell": {
+     "n": 7,
+     "hits": 1,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Carson": {
+     "n": 6,
+     "hits": 6,
+     "new_n": 5,
+     "new_hits": 5
+    },
+    "Downtown LA": {
+     "n": 3,
+     "hits": 3,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Encino": {
+     "n": 8,
+     "hits": 7,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Gardena": {
+     "n": 2,
+     "hits": 2,
+     "new_n": 1,
+     "new_hits": 1
+    },
+    "Glendale": {
+     "n": 3,
+     "hits": 3,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Hollywood": {
+     "n": 3,
+     "hits": 3,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Huntington Park": {
+     "n": 1,
+     "hits": 0,
+     "new_n": 1,
+     "new_hits": 0
+    },
+    "Long Beach": {
+     "n": 12,
+     "hits": 8,
+     "new_n": 1,
+     "new_hits": 1
+    },
+    "Malibu": {
+     "n": 3,
+     "hits": 2,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "North Hollywood": {
+     "n": 7,
+     "hits": 5,
+     "new_n": 2,
+     "new_hits": 1
+    },
+    "North Long Beach": {
+     "n": 23,
+     "hits": 10,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Santa Monica": {
+     "n": 5,
+     "hits": 5,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Sherman Oaks": {
+     "n": 3,
+     "hits": 3,
+     "new_n": 1,
+     "new_hits": 1
+    },
+    "Sun Valley": {
+     "n": 13,
+     "hits": 11,
+     "new_n": 7,
+     "new_hits": 5
+    },
+    "Vernon": {
+     "n": 1,
+     "hits": 1,
+     "new_n": 1,
+     "new_hits": 1
+    },
+    "West LA": {
+     "n": 4,
+     "hits": 4,
+     "new_n": 0,
+     "new_hits": 0
+    },
+    "Wilmington": {
+     "n": 3,
+     "hits": 1,
+     "new_n": 1,
+     "new_hits": 0
+    }
+   },
+   "non_flood_evidence": {
+    "basin": {
+     "n": 3,
+     "sim_wet_by_t30": 3,
+     "median_sim_depth_win_max_m": 0.56
+    },
+    "channel": {
+     "n": 6,
+     "sim_wet_by_t30": 6,
+     "median_sim_depth_win_max_m": 1.87
+    },
+    "coastal": {
+     "n": 1,
+     "sim_wet_by_t30": 1,
+     "median_sim_depth_win_max_m": 2.54
+    },
+    "shallow": {
+     "n": 4,
+     "sim_wet_by_t30": 3,
+     "median_sim_depth_win_max_m": 1.47
+    }
+   }
+  }
+ },
+ "depth": {
+  "la_t2_p0_mrms_bw": {
+   "n_with_obs_depth": 23,
+   "n_high_med": 9,
+   "median_ratio_sim_max_over_obs_mid_high_med": 1.05,
+   "median_sim_max_high_med": 0.31,
+   "median_sim_p50_cells_high_med": 0.014,
+   "spearman_obs_vs_sim_max_high_med": -0.54,
+   "sim_under_pct_high_med": 0.33,
+   "sim_over_pct_high_med": 0.44
+  },
+  "la_t2_p50_mrms_bw": {
+   "n_with_obs_depth": 23,
+   "n_high_med": 9,
+   "median_ratio_sim_max_over_obs_mid_high_med": 0.33,
+   "median_sim_max_high_med": 0.14,
+   "median_sim_p50_cells_high_med": 0.008,
+   "spearman_obs_vs_sim_max_high_med": -0.49,
+   "sim_under_pct_high_med": 0.44,
+   "sim_over_pct_high_med": 0.33
+  },
+  "la_t2_p50_mrms_nobw": {
+   "n_with_obs_depth": 23,
+   "n_high_med": 9,
+   "median_ratio_sim_max_over_obs_mid_high_med": 0.28,
+   "median_sim_max_high_med": 0.09,
+   "median_sim_p50_cells_high_med": 0.005,
+   "spearman_obs_vs_sim_max_high_med": -0.54,
+   "sim_under_pct_high_med": 0.56,
+   "sim_over_pct_high_med": 0.33
+  }
+ },
+ "deep_no_report_p0bw": {
+  "deep_tiles_1km": 69,
+  "without_report_within_1p5km": 31,
+  "by_area": [
+   {
+    "area": "Long Beach",
+    "tiles": 8,
+    "km2": 1.03
+   },
+   {
+    "area": "Hawthorne",
+    "tiles": 3,
+    "km2": 0.2
+   },
+   {
+    "area": "Baldwin Park",
+    "tiles": 2,
+    "km2": 0.15
+   },
+   {
+    "area": "Lynwood",
+    "tiles": 2,
+    "km2": 0.14
+   },
+   {
+    "area": "LAX/Westchester",
+    "tiles": 2,
+    "km2": 0.13
+   },
+   {
+    "area": "East LA",
+    "tiles": 2,
+    "km2": 0.1
+   },
+   {
+    "area": "Alhambra",
+    "tiles": 1,
+    "km2": 0.09
+   },
+   {
+    "area": "El Monte",
+    "tiles": 1,
+    "km2": 0.08
+   }
+  ]
+ }
+}
