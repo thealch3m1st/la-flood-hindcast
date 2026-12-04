@@ -15,7 +15,7 @@ p.add_argument("--spinup-h",type=float,default=6.0); p.add_argument("--inputs",d
 p.add_argument("--members",default="p710_100=1.0,p710_50=0.5,p710_0=0.0"); p.add_argument("--other-pump",type=float,default=0.5)
 p.add_argument("--extra",default="--fr-chan 1.5 --ia-mm 10 --deep-cap 8 --backwater 1",help="solver options shared by all members")
 p.add_argument("--times",default="",help="replay: comma-separated UTC ISO cycle times"); p.add_argument("--interval-min",type=float,default=60)
-p.add_argument("--once",action="store_true"); a=p.parse_args()
+p.add_argument("--once",action="store_true"); p.add_argument("--no-bias",dest="bias",action="store_false",help="use raw HRRR (default: scale by recent obs/HRRR and blend radar persistence into the first hours)"); a=p.parse_args()
 MEM=[(k,float(v)) for k,v in (x.split("=") for x in a.members.split(","))]; CENTRAL=MEM[len(MEM)//2][0]
 replay=a.mode=="replay"
 EV=None; T0=None; TA=None
@@ -97,6 +97,8 @@ def cycle(now):
     cyc=f"{EV}/cycles/{stamp(ta)}"; os.makedirs(cyc,exist_ok=True); grid=ingest.Grid(f"{LA}/{a.inputs}"); t1=time.time()
     ob,src=ingest.obs_blocks(T0,ta,grid,now=now); nud=rj(f"{EV}/nudging.json",{}).get("rain_factor",1.0)
     fc,init,fh=ingest.fcst_blocks(ta,a.horizon,grid,now=now)
+    bias=ingest.hrrr_bias(ta,init,grid,ob) if a.bias else 1.0
+    if a.bias: fc=ingest.blend_nowcast(ob,fc*bias)
     np.savez(f"{cyc}/rain.npz",rain=np.concatenate([ob,fc*nud]).astype(np.float32),dt_s=900,t0_utc=iso(T0))
     obs_mm=float(ob.mean(axis=(1,2)).sum()/4); last6=float(ob[-24:].mean(axis=(1,2)).sum()/4); fc_mm=float(fc.mean(axis=(1,2)).sum()/4)
     log(f"cycle {iso(ta)} rain obs {obs_mm:.1f} mm (last 6 h {last6:.1f}) HRRR {init} fh {fh[:1]}..{fh[-1:]} {fc_mm:.1f} mm x{nud}")
@@ -112,7 +114,7 @@ def cycle(now):
     except Exception as e: log("gauge compare failed",repr(e)); nudn=dict(error=str(e))
     fwA=[x for x in al if x["kind"]=="freeway"]; up=[x for x in al if not x["already_wet"] and x["probability"]>=0.5]
     status=dict(event=a.event,mode=a.mode,cycle_utc=iso(ta),cycle_local=pt(ta),generated_utc=iso(dt.datetime.now(UTC)),event_t0_utc=iso(T0),inputs=a.inputs,horizon_h=a.horizon,
-        rain=dict(observed_mm_basin_mean=round(obs_mm,1),observed_last6h_mm=round(last6,1),forecast_mm=round(fc_mm,1),hrrr_init_utc=iso(init) if init else None,hrrr_fh=fh,forecast_scale=nud,obs_sources=sorted(set(src))),
+        rain=dict(observed_mm_basin_mean=round(obs_mm,1),observed_last6h_mm=round(last6,1),forecast_mm=round(fc_mm,1),hrrr_init_utc=iso(init) if init else None,hrrr_fh=fh,forecast_scale=nud,hrrr_bias=round(bias,3),obs_sources=sorted(set(src))),
         members=runinfo,weights=w,report_hits=hits,reports_scored=n,nudging=nudn,
         counts=dict(alerts=len(al),freeway=len(fwA),freeway_upcoming_p50=sum(1 for x in fwA if not x["already_wet"] and x["probability"]>=0.5),upcoming_p50=len(up)),
         wall_s=round(time.time()-t1))

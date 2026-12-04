@@ -118,3 +118,24 @@ def fcst_blocks(ta,hours,grid,now=None,init=None):
             a=hrrr_apcp(init,fh,grid)
             if a is not None: out[k]=a; fh_used.append(fh)
     return out,init,sorted(set(fh_used))
+
+def blend_nowcast(ob,fc,tau_h=2.0,pers_h=1.0):
+    """Persistence nowcast blended into the NWP rain: weight exp(-lead/tau) on the mean of the last pers_h hours of observed
+    rain (per cell), the rest on HRRR. Early lead hours follow what radar saw; later hours follow HRRR (it over-forecast badly at 15Z on Dec 1)."""
+    n=int(pers_h*4); pers=ob[-n:].mean(axis=0) if len(ob) else np.zeros(fc.shape[1:],np.float32)
+    k=np.arange(1,len(fc)+1,dtype=np.float32)*0.25; w=np.exp(-k/tau_h)[:,None,None]
+    return (w*pers[None]+(1-w)*fc).astype(np.float32)
+
+def hrrr_bias(ta,init,grid,ob,lo=0.4,hi=1.5):
+    """Scale for HRRR rain: sqrt(clip(observed/HRRR)) over the hours since the HRRR init (>=1 h before ta), basin mean.
+    Early-lead HRRR can be several times too wet when the front is late (Dec 1, 15Z run)."""
+    if init is None: return 1.0
+    h=int((ta-init).total_seconds()//3600)
+    if h<1: return 1.0
+    o=0.0; f=0.0
+    for j in range(1,h+1):
+        a=hrrr_apcp(init,j,grid)
+        if a is None: continue
+        f+=float(a.mean()); b0=len(ob)-4*(h-j+1); o+=float(ob[b0:b0+4].mean(axis=(1,2)).sum()/4) if b0>=0 else 0.0
+    if f<1.0: return 1.0
+    return float(np.sqrt(np.clip((o+0.5)/(f+0.5),lo,hi)))
