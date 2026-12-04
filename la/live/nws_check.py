@@ -31,7 +31,7 @@ for name,(la,lo) in PTS.items():
         out["qpf_24h_mm"][name]=round(tot,1)
     except Exception as e: out["errors"].append(f"qpf {name}: {e}")
 qmax=max(out["qpf_24h_mm"].values(),default=0.0)
-st=rj(f"{LIVE}/latest_status.json",{}); last6=(st.get("rain") or {}).get("observed_last6h_mm")
+st=rj(f"{LIVE}/latest_status.json",{}); last6=(st.get("rain") or {}).get("observed_last6h_mm") if st.get("mode")=="live" else None  # replay/old status is not evidence the storm ended
 out["qpf_24h_max_mm"]=qmax; out["live_last6h_obs_mm"]=last6
 out["start"]=bool(out["alerts"]) or qmax>=12.7
 out["stop"]=(not out["alerts"]) and qmax<2.5 and (last6 is None or last6<1.0) and not (out["errors"] and not out["qpf_24h_mm"])

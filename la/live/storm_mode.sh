@@ -5,6 +5,9 @@
 #   storm_mode.sh stop             -> stop live cycles
 #   storm_mode.sh status           -> container state + latest cycle summary
 #   storm_mode.sh auto             -> check, then start or stop as needed (what a scheduled routine runs)
+#   storm_mode.sh watch-start     -> start the unattended watcher (container flood-stormwatch, restart unless-stopped): NWS check every 30 min,
+#                                    starts/stops live cycles itself, publishes docs/live/alerts.json to the public Pages repo
+#   storm_mode.sh watch-stop | watch-status | watch-check (one check now, no changes)
 #   storm_mode.sh replay T1,T2,... [EVENT] -> replay a past storm as if live (cycle times UTC ISO; FH_REPLAY_T0 sets event start)
 set -euo pipefail
 ROOT="${FH_ROOT:-$HOME/flood-hindcast}"
@@ -36,5 +39,12 @@ case "${1:-status}" in
     T="${2:?cycle times}"; EV="${3:-replay_$(echo "$T" | cut -c1-10 | tr -d -)}"
     docker run --rm --name flood-live-replay --gpus all -v "$ROOT":/data --user "$U" -e HOME=/tmp -e TORCHINDUCTOR_CACHE_DIR=/data/.inductor \
       -w /data/la/live "$IMG" python -u cycle.py --mode replay --event "$EV" --times "$T" ${FH_REPLAY_T0:+--t0 $FH_REPLAY_T0} ;;
-  *) sed -n 2,9p "$0"; exit 2 ;;
+  watch-start)
+    docker rm -f flood-stormwatch >/dev/null 2>&1 || true; mkdir -p "$ROOT/live" "$ROOT/stormwatch/keys"
+    docker run -d --init --name flood-stormwatch --restart unless-stopped --gpus all -v "$ROOT":/data --user "$U" -e HOME=/tmp -e TORCHINDUCTOR_CACHE_DIR=/data/.inductor \
+      -w /data/la/live "$IMG" python -u stormwatch.py >/dev/null; echo "started flood-stormwatch" ;;
+  watch-stop) docker update --restart no flood-stormwatch >/dev/null 2>&1 || true; docker stop -t 120 flood-stormwatch >/dev/null 2>&1 || true; docker rm flood-stormwatch >/dev/null 2>&1 || true; echo "stopped flood-stormwatch (state kept)" ;;
+  watch-status) docker ps -a --filter name=flood-stormwatch --format '{{.Names}} {{.Status}}'; cat "$ROOT/live/stormwatch_heartbeat.json" 2>/dev/null; echo; cat "$ROOT/live/stormwatch_state.json" 2>/dev/null | head -c 600; echo ;;
+  watch-check) run nws_check.py ;;
+  *) sed -n 2,14p "$0"; exit 2 ;;
 esac
