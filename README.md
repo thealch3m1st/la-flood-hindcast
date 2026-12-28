@@ -91,6 +91,8 @@ A static project site and in-browser copy of the 2D and 3D viewers is published 
 
 https://thealch3m1st.github.io/la-flood-hindcast/
 
+The live Flood Watch page is at `/live/`. It counts down from each modeled crossing UTC versus the current clock, labels past crossings as modeled unless a report confirmed water, and shows pump-scenario agreement rather than a calibrated flood probability. Cycle time, generation time, and first public availability are logged separately; lead-time validation uses first public availability.
+
 That site uses downsampled terrain, reduced buildings, Bell flood frames, a spatially downsampled North Long Beach run, and 100 m LA-wide water frames for the backwater-on and backwater-off 10 m runs, plus LA-wide max-depth layers and scorecards on the 2D map, so the deploy stays well under GitHub’s file-size limits. Isolated 20–60 m cells (including 58 m under Rancho Palos Verdes) are DEM pit artifacts and are marked on the map; they are not real floods. The site does not include third-party videos, thumbnails, or post text; report pins still link to the original posts. Rebuild the derived tree with `python scripts/prep_pages.py` after downloading a full viewer export (see the script’s docstring), then merge any newer LA-wide layers. Landing-page figures are our own stills only. Scorecards and the backwater comparison for the LA-wide runs are in `reports/la/`.
 
 ## License

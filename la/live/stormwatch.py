@@ -8,6 +8,7 @@ State survives container restarts (live/stormwatch_state.json)."""
 import os, sys, json, time, subprocess, hashlib, signal, tarfile, shutil, datetime as dt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import DATA, LIVE, UTC, iso, pt, rj, wj, log, utc
+from timing import first_availability, record_availability, scenario_fields, iso_z
 CHECK_MIN = float(os.environ.get("SW_CHECK_MIN", 30)); HEARTBEAT_H = float(os.environ.get("SW_HEARTBEAT_H", 3))
 REPO = os.environ.get("SW_REPO", "git@github.com:thealch3m1st/la-flood-hindcast.git")
 KEYS = f"{DATA}/stormwatch/keys"; PAGES = f"{DATA}/stormwatch/pages"; STATE = f"{LIVE}/stormwatch_state.json"
@@ -45,33 +46,45 @@ def feed(st, chk, active, prev_seq):
             cyc = S
             for a in L.get("alerts", []):
                 rid = a["id"]; road = rid.split(" @ ")[0][3:] if rid.startswith("fw:") else None
-                al.append(dict(id=rid, place=a["name"], road=road, kind="freeway" if a["kind"] == "freeway" else "street", flood_control_basin=a["kind"] == "basin",
+                flagged = sorted(a.get("members", {}).keys()) or list(a.get("flagged_by") or [])
+                rec = dict(id=rid, place=a["name"], road=road, kind="freeway" if a["kind"] == "freeway" else "street", flood_control_basin=a["kind"] == "basin",
                     lat=a["lat"], lon=a["lon"], probability=a["probability"], max_depth_m=a["max_depth_m"], flooded_area_ha=a["area_ha"],
                     expected_time_utc=a["first_10cm_utc"], expected_time_local=a["first_10cm_local"], lead_min=a["lead_min"], already_wet=a["already_wet"],
-                    flagged_by=sorted(a.get("members", {}).keys()), confirmed_reports=len(a.get("confirmed_by", []))))
+                    flagged_by=flagged, confirmed_reports=len(a.get("confirmed_by", [])))
+                rec.update(scenario_fields(rec, n_members=len(LEGEND)))
+                al.append(rec)
     total = len(al); k_ = lambda a: (a["already_wet"], -a["probability"], a["lead_min"], -a["max_depth_m"])  # upcoming first
     al = sorted([a for a in al if a["kind"] == "freeway"], key=k_)[:100] + sorted([a for a in al if a["kind"] != "freeway"], key=k_)[:50]; al.sort(key=k_)
     gen = now(); stale = gen + dt.timedelta(hours=1.6 if active else HEARTBEAT_H + 0.6)
     qs = dict(alerts=[dict(event=x.get("event"), ends=x.get("ends")) for x in chk.get("alerts", [])], qpf_24h_max_mm=chk.get("qpf_24h_max_mm"), checked_utc=chk.get("checked_utc"))
-    f = dict(schema=1, generated_at=gen.strftime("%Y-%m-%dT%H:%M:%SZ"), seq=prev_seq + 1, storm_active=bool(active), state="storm" if active else "idle",
+    cycle_utc = (cyc or {}).get("cycle_utc")
+    generated_at = gen.strftime("%Y-%m-%dT%H:%M:%SZ")
+    f = dict(schema=1, generated_at=generated_at, seq=prev_seq + 1, storm_active=bool(active), state="storm" if active else "idle",
         stale_after_utc=stale.strftime("%Y-%m-%dT%H:%MZ"), event=st.get("event") if active else None, last_event=st.get("event"),
-        cycle_utc=(cyc or {}).get("cycle_utc"), cycle_local=(cyc or {}).get("cycle_local"), horizon_h=(cyc or {}).get("horizon_h"), nws=qs,
+        cycle_utc=cycle_utc, cycle_local=(cyc or {}).get("cycle_local"),
+        cycle_generated_at=(cyc or {}).get("generated_utc"), horizon_h=(cyc or {}).get("horizon_h"), nws=qs,
         rain=(cyc or {}).get("rain") and {k: v for k, v in cyc["rain"].items() if k in ("observed_last6h_mm", "forecast_mm", "hrrr_init_utc", "forecast_scale", "hrrr_bias")},
         member_weights=(cyc or {}).get("weights"), members=LEGEND, alert_count=total, alerts_listed=len(al),
         counts=dict(freeway=sum(a["kind"] == "freeway" for a in al), street=sum(a["kind"] == "street" for a in al), upcoming=sum(not a["already_wet"] for a in al)),
+        mode=(cyc or {}).get("mode"),
         alert_digest=digest(al), alerts=al,
-        note="Experimental research model output, not an official warning. Depth is the model's expected peak; expected_time is when water is first expected above 10 cm; lead_min is minutes from the cycle time.")
+        note="Experimental research model output, not an official warning. Depth is the model's expected peak; expected_time is when water is first expected above 10 cm. Countdown uses expected_time versus the current clock. lead_min is minutes from the cycle time and is not remaining lead. Past crossings are modeled unless a report confirmed water. scenario_agreement is how many pump scenarios flagged the tile, not a calibrated flood probability. available_at is first public availability of this cycle and is the timestamp used for lead-time validation.")
     return f
 def publish(f, with_bundle):
     try:
         sync(); D = f"{PAGES}/docs/live"; os.makedirs(f"{D}/data", exist_ok=True)
         prev = rj(f"{D}/alerts.json", {}); f["seq"] = int(prev.get("seq", 0)) + 1
+        published_at = iso_z(now())
+        f["available_at"] = first_availability(prev, f.get("cycle_utc"), published_at)
         if with_bundle and os.path.exists(f"{LIVE}/latest_public.tgz"):
             with tarfile.open(f"{LIVE}/latest_public.tgz") as t:
                 for n in ("alerts.json", "status.json", "maxdepth.png"):
                     try: open(f"{D}/data/{n}", "wb").write(t.extractfile(n).read())
                     except Exception as e: log("bundle member", n, repr(e))
         wj(f"{D}/alerts.json", f)
+        logf = rj(f"{D}/availability.json", {"cycles": []})
+        logf = record_availability(logf, f.get("cycle_utc"), f.get("generated_at"), f.get("available_at"), seq=f.get("seq"), cycle_generated_at=f.get("cycle_generated_at"))
+        wj(f"{D}/availability.json", logf)
         r = subprocess.run(["bash", "tools/scan_secrets.sh"], cwd=PAGES, capture_output=True, text=True)
         if "SCAN OK" not in r.stdout: log("scan failed; not publishing", r.stdout[-400:]); return False
         git("add", "docs/live"); 

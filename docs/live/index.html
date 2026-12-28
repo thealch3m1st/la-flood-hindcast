@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LA flood model: live forecast</title>
+<title>LA flood model: Flood Watch</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 body{margin:0;font:14px/1.4 system-ui,sans-serif;color:#111;background:#f6f7f9}
@@ -9,26 +9,83 @@ header{padding:10px 14px;background:#0b2545;color:#fff}header a{color:#9fd3ff}
 #side{flex:1 1 360px;max-height:78vh;overflow:auto;padding:8px 12px}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:4px;text-align:left;vertical-align:top}
 .fw{color:#b00020;font-weight:600}.muted{color:#666}.pill{display:inline-block;padding:1px 6px;border-radius:8px;background:#eee;margin-right:4px}
+.banner{margin:8px 0;padding:6px 8px;border-radius:6px;background:#fff4d6;color:#5c4300}
+.banner.stale{background:#fde8e8;color:#7a1212}
 </style></head><body>
-<header><b>LA flood model: live forecast</b> &middot; <span id="cyc">loading…</span> &middot; <a href="../">project</a> &middot; <a href="../3d/">3D</a> &middot; <a href="../map/">hindcast map</a>
-<div class="muted" style="color:#cfe">Experimental research model, not an official warning. Follow NWS and Caltrans for real decisions.</div></header>
+<header><b>LA flood model: Flood Watch</b> &middot; <span id="cyc">loading…</span> &middot; <a href="../">project</a> &middot; <a href="../3d/">3D</a> &middot; <a href="../map/">hindcast map</a>
+<div class="muted" style="color:#cfe">Experimental research model, not an official warning. Follow NWS and Caltrans for real decisions. Countdown uses the modeled crossing time versus now. Past crossings are modeled, not confirmed wet, unless a report says so.</div></header>
 <div id="wrap"><div id="map"></div><div id="side"><div id="sum"></div><h3>Freeway alerts</h3><table id="fw"></table><h3>Street alerts</h3><table id="st"></table></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="watch.js"></script>
 <script>
 const map=L.map('map').setView([33.98,-118.2],10);
 L.tileLayer('https://{s}.basemap.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:17}).addTo(map);
-const lead=m=>m<=0?'now':(m<60?m+' min':(m/60).toFixed(1)+' h');
-const row=a=>`<tr><td class="${a.kind=='freeway'?'fw':''}">${a.name}</td><td>${a.already_wet?'wet now':'in '+lead(a.lead_min)}<br><span class="muted">${a.first_10cm_local}</span></td><td>${Math.round(a.probability*100)}%</td><td>${a.max_depth_m.toFixed(2)} m</td><td>${a.confirmed_by.length?'reported':''}</td></tr>`;
-const hdr='<tr><th>Where</th><th>First 10 cm</th><th>Chance</th><th>Max</th><th></th></tr>';
-Promise.all([fetch('data/status.json').then(r=>r.json()),fetch('data/alerts.json').then(r=>r.json())]).then(([s,al])=>{
-  document.getElementById('cyc').textContent=`cycle ${s.cycle_local} (${s.mode}${s.mode=='replay'?': past storm replayed as if live':''}), forecast +${s.horizon_h} h`;
-  const w=Object.entries(s.weights||{}).map(([k,v])=>`<span class="pill">${k.replace('p710_','I-710 pumps ')}%: ${(v*100).toFixed(0)}%</span>`).join('');
-  document.getElementById('sum').innerHTML=`<p>Rain so far ${s.rain.observed_mm_basin_mean} mm (basin mean), next ${s.horizon_h} h HRRR ${s.rain.forecast_mm} mm${s.rain.forecast_scale!=1?' x'+s.rain.forecast_scale+' (gauge nudge)':''}.</p><p>Ensemble weights from ${s.reports_scored} reports so far: ${w}</p>`;
-  if(s.maxdepth) L.imageOverlay('data/'+s.maxdepth.url,s.maxdepth.bounds,{opacity:.85}).addTo(map);
-  const fw=al.alerts.filter(a=>a.kind=='freeway'), st=al.alerts.filter(a=>a.kind!='freeway').slice(0,60);
-  document.getElementById('fw').innerHTML=hdr+(fw.map(row).join('')||'<tr><td colspan=5>none</td></tr>');
-  document.getElementById('st').innerHTML=hdr+(st.map(row).join('')||'<tr><td colspan=5>none</td></tr>');
-  al.alerts.forEach(a=>L.circleMarker([a.lat,a.lon],{radius:a.kind=='freeway'?7:5,color:a.kind=='freeway'?'#b00020':'#1f5fd6',weight:2,fillOpacity:Math.max(.2,a.probability)})
-    .bindPopup(`<b>${a.name}</b><br>${a.already_wet?'wet now':'first 10 cm in '+lead(a.lead_min)} (${a.first_10cm_local})<br>chance ${Math.round(a.probability*100)}%, max ${a.max_depth_m} m`).addTo(map));
+const W=window.FloodWatch;
+const hdr='<tr><th>Where</th><th>First 10 cm</th><th>Scenarios</th><th>Max</th><th></th></tr>';
+let state=null, markers=[];
+function nMembers(s,feed){
+  const m=(s&&s.weights)||(feed&&feed.member_weights)||(feed&&feed.members)||{};
+  const n=Object.keys(m).length; return n||3;
+}
+function row(a,now,opts,nMem){
+  const label=W.crossingLabel(a,now,opts);
+  const local=a.first_10cm_local||'';
+  const agree=W.scenarioLabel(a,nMem);
+  const reported=W.confirmed(a)?'reported':'';
+  return `<tr><td class="${a.kind=='freeway'?'fw':''}">${a.name}</td><td>${label}<br><span class="muted">${local}</span></td><td>${agree}</td><td>${Number(a.max_depth_m).toFixed(2)} m</td><td>${reported}</td></tr>`;
+}
+function staleNow(s,feed,now){return W.forecastIsStale(s,feed,now);}
+function banners(s,feed,now){
+  const bits=[];
+  if(W.isReplay(s,feed)) bits.push('<div class="banner">Replay of a past storm. Times below are modeled output, not a live warning.</div>');
+  if(staleNow(s,feed,now))
+    bits.push('<div class="banner stale">This forecast is stale. Countdown is versus the current clock; past crossings are modeled, not confirmed wet.</div>');
+  if(feed&&feed.state=='idle'&&!(state.alerts||[]).length) bits.push('<div class="banner">No active storm cycle. The last published forecast is shown only if a bundle is still on disk.</div>');
+  return bits.join('');
+}
+function stamps(s,feed){
+  const cycle=(s&&s.cycle_utc)||(feed&&feed.cycle_utc)||'—';
+  const gen=(s&&s.generated_utc)||(feed&&feed.cycle_generated_at)||(feed&&feed.generated_at)||'—';
+  const avail=(feed&&feed.available_at)||'not logged yet';
+  return `<p class="muted">Cycle ${cycle}. Generated ${gen}. First public ${avail}. Lead-time validation uses first public availability versus the modeled crossing, not the cycle time.</p>`;
+}
+function render(){
+  if(!state) return;
+  const now=Date.now();
+  const s=state.status, feed=state.feed, al=state.alerts;
+  const opts={stale:staleNow(s,feed,now), replay:W.isReplay(s,feed)};
+  const nMem=nMembers(s,feed);
+  const cycleLocal=(s&&s.cycle_local)||(feed&&feed.cycle_local)||'no cycle';
+  const mode=(s&&s.mode)||(feed&&feed.state)||'live';
+  const horizon=(s&&s.horizon_h)||(feed&&feed.horizon_h);
+  document.getElementById('cyc').textContent=`cycle ${cycleLocal} (${mode}${mode=='replay'?': past storm replayed as if live':''})${horizon!=null?', forecast +'+horizon+' h':''}`;
+  let sum=banners(s,feed,now)+stamps(s,feed);
+  if(s&&s.rain){
+    const w=Object.entries(s.weights||{}).map(([k,v])=>`<span class="pill">${k.replace('p710_','I-710 pumps ')}%: ${(v*100).toFixed(0)}%</span>`).join('');
+    sum+=`<p>Rain so far ${s.rain.observed_mm_basin_mean} mm (basin mean), next ${s.horizon_h} h HRRR ${s.rain.forecast_mm} mm${s.rain.forecast_scale!=1?' x'+s.rain.forecast_scale+' (gauge nudge)':''}.</p><p>Ensemble member weights from ${s.reports_scored} reports so far: ${w}</p>`;
+  }
+  document.getElementById('sum').innerHTML=sum;
+  const fw=al.filter(a=>a.kind=='freeway'), st=al.filter(a=>a.kind!='freeway').slice(0,60);
+  document.getElementById('fw').innerHTML=hdr+(fw.map(a=>row(a,now,opts,nMem)).join('')||'<tr><td colspan=5>none</td></tr>');
+  document.getElementById('st').innerHTML=hdr+(st.map(a=>row(a,now,opts,nMem)).join('')||'<tr><td colspan=5>none</td></tr>');
+  markers.forEach(m=>map.removeLayer(m)); markers=[];
+  al.forEach(a=>{
+    const c=W.scenarioCounts(a,nMem);
+    const frac=c.total?c.flagged/c.total:0;
+    const mk=L.circleMarker([a.lat,a.lon],{radius:a.kind=='freeway'?7:5,color:a.kind=='freeway'?'#b00020':'#1f5fd6',weight:2,fillOpacity:Math.max(.2,frac)})
+      .bindPopup(`<b>${a.name}</b><br>${W.crossingLabel(a,now,opts)} (${a.first_10cm_local||''})<br>${W.scenarioLabel(a,nMem)}, max ${a.max_depth_m} m`).addTo(map);
+    markers.push(mk);
+  });
+}
+function loadJson(url){return fetch(url).then(r=>{if(!r.ok) throw new Error(url); return r.json();}).catch(()=>null);}
+Promise.all([loadJson('data/status.json'),loadJson('data/alerts.json'),loadJson('alerts.json')]).then(([s,bundle,feed])=>{
+  if(!s&&!bundle&&!feed){document.getElementById('cyc').textContent='no live cycle published yet'; return;}
+  const bundleAlerts=bundle&&Array.isArray(bundle.alerts)?bundle.alerts:[];
+  const feedAlerts=feed&&Array.isArray(feed.alerts)?feed.alerts:[];
+  const raw=(bundleAlerts.length?bundleAlerts:feedAlerts).map(W.normalizeAlert);
+  state={status:s,feed:feed,alerts:raw};
+  if(s&&s.maxdepth) L.imageOverlay('data/'+s.maxdepth.url,s.maxdepth.bounds,{opacity:.85}).addTo(map);
+  render();
+  setInterval(render,30000);
 }).catch(e=>{document.getElementById('cyc').textContent='no live cycle published yet'});
 </script></body></html>
