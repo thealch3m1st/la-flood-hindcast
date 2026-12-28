@@ -8,6 +8,7 @@ import os, sys, json, time, glob, shutil, argparse, subprocess, tarfile, datetim
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import DATA, LA, LIVE, UTC, utc, iso, stamp, pt, floor15, rj, wj, log
 import ingest, obs, alerts
+from timing import scenario_fields
 p=argparse.ArgumentParser()
 p.add_argument("--mode",choices=["live","replay"],default="live"); p.add_argument("--event",default=None)
 p.add_argument("--t0",default=None,help="event start (UTC ISO); live default: first cycle time minus --spinup-h")
@@ -71,8 +72,13 @@ def public_bundle(cyc,status,al,Dm,hm):
     cm=np.array([[198,240,255],[79,179,255],[31,95,214],[58,31,168],[138,10,138],[255,42,109]],float); xi=x*(len(cm)-1); i0=np.floor(xi).astype(int).clip(0,len(cm)-2); fr=(xi-i0)[...,None]
     rgb=(cm[i0]*(1-fr)+cm[i0+1]*fr).astype(np.uint8); im=np.dstack([rgb,np.where(np.isnan(out),0,220).astype(np.uint8)])
     Image.fromarray(im,"RGBA").save(f"{pub}/maxdepth.png",optimize=True)
-    keep=["id","kind","name","lat","lon","probability","first_10cm_utc","first_10cm_local","lead_min","already_wet","max_depth_m","area_ha","members","confirmed_by"]
-    wj(f"{pub}/alerts.json",dict(cycle_utc=status["cycle_utc"],cycle_local=status["cycle_local"],horizon_h=a.horizon,alerts=[{k_:x_[k_] for k_ in keep} for x_ in al]))
+    keep=["id","kind","name","lat","lon","probability","first_10cm_utc","first_10cm_local","lead_min","already_wet","max_depth_m","area_ha","members","confirmed_by","flagged_by","scenarios_flagged","scenarios_total","scenario_agreement"]
+    pub_alerts=[]
+    for x_ in al:
+        row={k_:x_[k_] for k_ in keep if k_ in x_}
+        row.update(scenario_fields(row, n_members=len(MEM)))
+        pub_alerts.append(row)
+    wj(f"{pub}/alerts.json",dict(cycle_utc=status["cycle_utc"],cycle_local=status["cycle_local"],generated_utc=status["generated_utc"],mode=status.get("mode"),horizon_h=a.horizon,alerts=pub_alerts))
     st=dict(status); st.pop("members",None); st["maxdepth"]=dict(url="maxdepth.png",bounds=[[round(ls,5),round(lw,5)],[round(ln,5),round(le,5)]],member=CENTRAL,note="max depth over streets and freeways (channels hidden), analysis + forecast window, 80 m")
     wj(f"{pub}/status.json",st)
     buf=f"{EV}/public.tgz.tmp"

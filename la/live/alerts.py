@@ -2,10 +2,13 @@
 Freeway alert: an OSM freeway 500 m tile with >=FW_HA (0.25 ha) of freeway cells >=0.15 m deep.
 Street alert: a 500 m tile with >=ST_HA (1 ha) of urban, non-channel, non-freeway cells >=0.30 m deep
 (dams, debris basins, spreading grounds and deep storage excluded; flood-control basins tagged 'basin').
-Predicted time = when that area first passed 10 cm (tfirst10). Lead = predicted time - cycle time."""
+Predicted time = when that area first passed 10 cm (tfirst10). lead_min is minutes from cycle time
+and is kept for the feed; the viewer counts down from the absolute crossing UTC versus now.
+already_wet means the model had already crossed 10 cm at cycle time, not that the street is confirmed wet."""
 import numpy as np, json, ast, math, datetime as dt
 from pyproj import Transformer
 from common import LA, iso, pt, utc
+from timing import scenario_fields
 FW_HA=0.25; ST_HA=1.0  # Dec 1 replay: 0.05/0.2 ha flagged ~800 freeway and ~2900 street tiles at 20 m
 class Domain:
     def __init__(self,inputs):
@@ -57,10 +60,12 @@ def build(Dm,members,weights,t0,ta,horizon_h,reports):
         hit={m:p[k] for m,p in per.items() if k in p}; prob=round(sum(weights.get(m,0) for m in hit),3)
         base=next(iter(hit.values())); t_first=min(v["t_min"] for v in hit.values()); tw=t0+dt.timedelta(minutes=t_first)
         conf=[r["id"] for r in reports if abs(r["lat"]-base["lat"])<0.0045 and abs(r["lon"]-base["lon"])<0.0055]
-        al.append(dict(id=k,kind=base["kind"],name=base["name"],lat=base["lat"],lon=base["lon"],probability=prob,
+        rec=dict(id=k,kind=base["kind"],name=base["name"],lat=base["lat"],lon=base["lon"],probability=prob,
             first_10cm_utc=iso(tw),first_10cm_local=pt(tw),lead_min=int(round(t_first-ta_m)),already_wet=t_first<=ta_m,
             max_depth_m=max(v["max_m"] for v in hit.values()),area_ha=max(v["area_ha"] for v in hit.values()),
-            members={m:dict(first_10cm_utc=iso(t0+dt.timedelta(minutes=v["t_min"])),max_depth_m=v["max_m"]) for m,v in hit.items()},confirmed_by=conf[:5]))
+            members={m:dict(first_10cm_utc=iso(t0+dt.timedelta(minutes=v["t_min"])),max_depth_m=v["max_m"]) for m,v in hit.items()},confirmed_by=conf[:5])
+        rec.update(scenario_fields(rec, n_members=len(members))); rec["flagged_by"]=sorted(hit)
+        al.append(rec)
     rank={"freeway":0,"street":1,"basin":2}
     al.sort(key=lambda a:(rank[a["kind"]],-a["probability"],a["lead_min"]))
     fw=[a for a in al if a["kind"]=="freeway"]; st=[a for a in al if a["kind"]!="freeway"][:250]
