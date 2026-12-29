@@ -9,7 +9,7 @@ from common import LA, iso, pt, utc
 FW_HA=0.25; ST_HA=1.0  # Dec 1 replay: 0.05/0.2 ha flagged ~800 freeway and ~2900 street tiles at 20 m
 class Domain:
     def __init__(self,inputs):
-        I=f"{LA}/{inputs}"; self.M=M=json.load(open(f"{I}/meta.json")); V=np.load(f"{I}/vec.npz")
+        I=f"{LA}/{inputs}"; self.M=M=json.load(open(f"{I}/meta.json")); V=np.load(f"{I}/vec.npz"); self.rii=V["rii"]; self.rjj=V["rjj"]
         self.ny,self.nx,self.dx=M["ny"],M["nx"],M["dx"]; self.A=self.dx**2; self.x0,self.y1=M["transform"][2],M["transform"][5]
         mk=np.load(f"{I}/masks.npy"); self.ch=(mk&1)>0; self.fw=(mk&2)>0; self.oc=(mk&4)>0; self.ur=(mk&8)>0
         deep=np.load(f"{I}/deep.npy") if __import__("os").path.exists(f"{I}/deep.npy") else np.zeros_like(self.ch)
@@ -78,3 +78,50 @@ def score_reports(Dm,members,t0,reports,ledger,seg_start):
 def weights_from(ledger,names):
     n=len(ledger); w={m:(sum(v["hits"].get(m,False) for v in ledger.values())+1)/(n+2) for m in names}; s=sum(w.values())
     return {m:round(x/s,3) for m,x in w.items()},{m:sum(v["hits"].get(m,False) for v in ledger.values()) for m in names},n
+
+# ---- Storm-excess alert guard (Dec 28, 2026) ----
+# Alerts are evaluated on storm-excess depth = member hmax minus a zero-rain baseline (same configuration,
+# same hot start, rain set to 0). Cells that already exceed the alert depth in the zero-rain control are
+# model artifacts (water the model makes without rain) and cannot raise an alert.
+# An alert is kept only if the rain that can feed it is meaningful: the maximum accumulated rain
+# (observed + forecast, from the event start) over the alert tile expanded by RAIN_RADIUS_CELLS rain-grid
+# cells (~1 km) must reach RAIN_MIN_MM. Light-rain ponding / channel water below the road is suppressed.
+RAIN_MIN_MM=12.0; RAIN_RADIUS_CELLS=2
+FW_DEPTH=0.15; ST_DEPTH=0.30
+def excess_depth(hmax,baseline):
+    if baseline is None: return hmax
+    return np.maximum(hmax-baseline,0).astype(np.float32)
+def _rain_lookup(Dm,cum,idx,radius=RAIN_RADIUS_CELLS):
+    ii,jj=np.divmod(np.asarray(idx),Dm.nx)
+    a=int(np.median(Dm.rii[ii])); b=int(np.median(Dm.rjj[jj]))
+    w=cum[max(a-radius,0):a+radius+1,max(b-radius,0):b+radius+1]
+    return float(cum[a,b]),float(w.max()) if w.size else float(cum[a,b])
+def guard(Dm,alerts_in,members,baseline,rain_cum):
+    """Split alerts into kept and suppressed. Adds storm_excess_m, baseline_m, contributing_rain_mm."""
+    kept=[]; supp=[]
+    tiles={"fw:"+n:idx for n,idx in Dm.ftiles}
+    base=None if baseline is None else baseline.ravel()
+    for a0 in alerts_in:
+        a=dict(a0)
+        if a["kind"]=="freeway":
+            idx=tiles.get(a["id"]); depth=FW_DEPTH
+        else:
+            try: T_=int(a["id"].split(":")[1]); idx=Dm.s_idx[Dm.s_tile==T_]
+            except Exception: idx=None
+            depth=ST_DEPTH
+        if idx is None or len(idx)==0:
+            a.update(storm_excess_m=a["max_depth_m"],baseline_m=0.0,contributing_rain_mm=None); kept.append(a); continue
+        trig=np.zeros(len(idx),bool)
+        for m,(h,tf) in members.items():
+            trig|=excess_depth(h,baseline).ravel()[idx]>=depth
+        sel=idx[trig] if trig.any() else idx
+        exc=[float(np.percentile(excess_depth(h,baseline).ravel()[sel],95)) for m,(h,tf) in members.items()]
+        bl=0.0 if base is None else float(np.percentile(base[sel],95))
+        art=False if base is None else bool((base[sel]>=depth).mean()>0.5)
+        loc,near=_rain_lookup(Dm,rain_cum,sel) if rain_cum is not None else (None,None)
+        a.update(storm_excess_m=round(max(exc),2),baseline_m=round(bl,2),contributing_rain_mm=None if near is None else round(near,1),local_rain_mm=None if loc is None else round(loc,1))
+        if art: a["suppressed_reason"]="model artifact: zero-rain baseline already above alert depth"; supp.append(a)
+        elif near is not None and near<RAIN_MIN_MM: a["suppressed_reason"]="insufficient contributing rain (<"+("%g"%RAIN_MIN_MM)+" mm accumulated within ~1 km)"; supp.append(a)
+        else: kept.append(a)
+    return kept,supp
+

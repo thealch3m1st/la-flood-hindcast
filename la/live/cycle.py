@@ -71,8 +71,8 @@ def public_bundle(cyc,status,al,Dm,hm):
     cm=np.array([[198,240,255],[79,179,255],[31,95,214],[58,31,168],[138,10,138],[255,42,109]],float); xi=x*(len(cm)-1); i0=np.floor(xi).astype(int).clip(0,len(cm)-2); fr=(xi-i0)[...,None]
     rgb=(cm[i0]*(1-fr)+cm[i0+1]*fr).astype(np.uint8); im=np.dstack([rgb,np.where(np.isnan(out),0,220).astype(np.uint8)])
     Image.fromarray(im,"RGBA").save(f"{pub}/maxdepth.png",optimize=True)
-    keep=["id","kind","name","lat","lon","probability","first_10cm_utc","first_10cm_local","lead_min","already_wet","max_depth_m","area_ha","members","confirmed_by"]
-    wj(f"{pub}/alerts.json",dict(cycle_utc=status["cycle_utc"],cycle_local=status["cycle_local"],horizon_h=a.horizon,alerts=[{k_:x_[k_] for k_ in keep} for x_ in al]))
+    keep=["id","kind","name","lat","lon","probability","first_10cm_utc","first_10cm_local","lead_min","already_wet","max_depth_m","area_ha","members","confirmed_by","storm_excess_m","baseline_m","contributing_rain_mm","local_rain_mm"]
+    wj(f"{pub}/alerts.json",dict(cycle_utc=status["cycle_utc"],cycle_local=status["cycle_local"],horizon_h=a.horizon,alerts=[{k_:x_[k_] for k_ in keep if k_ in x_} for x_ in al],alert_guard=status.get("alert_guard")))
     st=dict(status); st.pop("members",None); st["maxdepth"]=dict(url="maxdepth.png",bounds=[[round(ls,5),round(lw,5)],[round(ln,5),round(le,5)]],member=CENTRAL,note="max depth over streets and freeways (channels hidden), analysis + forecast window, 80 m")
     wj(f"{pub}/status.json",st)
     buf=f"{EV}/public.tgz.tmp"
@@ -90,6 +90,28 @@ def viewer_feed(cyc,runinfo):
         R=rj(f"{src}/run.json",{}); R.update(frames_t0_utc=r["seg_start"],live=True,label=f"LIVE {m} (cycle {iso(TA)})"); wj(f"{d}/run.json",R)
 def prune(m,keep=3):
     for f in sorted(glob.glob(f"{EV}/members/{m}/state_*.npz"))[:-keep]: os.remove(f)
+DRY_STATE_MAX_M=0.01  # hot-start state drier than this everywhere -> zero-rain baseline is ~0 (verified by an explicit zero-rain run, Dec 28)
+def zero_rain_baseline(cyc,ok,ta):
+    """Zero-rain control for the alert guard: same solver, same options, same hot start, rain = 0.
+    Skipped (baseline = 0) when the hot-start state is dry, which is the normal pre-storm case."""
+    cen=CENTRAL if any(r["member"]==CENTRAL for r in ok) else ok[0]["member"]
+    st=latest_state(cen,ta+dt.timedelta(seconds=1))
+    hs=None
+    if st and st[0]==ta:
+        S=np.load(st[1]); hs=S["h"].astype(np.float32); del S
+    if hs is None or float(np.nanmax(hs))<DRY_STATE_MAX_M:
+        return None,dict(method="hot_start_dry" if hs is not None else "no_hot_start_state",hot_start_max_m=None if hs is None else round(float(np.nanmax(hs)),4),baseline_max_m=0.0)
+    o=f"{cyc}/dry_baseline"; os.makedirs(o,exist_ok=True)
+    R=np.load(f"{cyc}/rain.npz"); np.savez(f"{o}/rain_zero.npz",rain=np.zeros_like(R["rain"]),dt_s=R["dt_s"],t0_utc=str(R["t0_utc"]))
+    x710=dict(MEM).get(cen,0.5); ta_h=(ta-T0).total_seconds()/3600
+    cmd=[sys.executable,f"{LA}/swe_la.py","--inputs",a.inputs,"--rain-npz",f"{o}/rain_zero.npz","--pump",str(a.other_pump),"--pump-710",str(x710),*a.extra.split(),
+         "--hours",f"{ta_h+a.horizon:.4f}","--state-in",st[1],"--reset-max","1","--frames","0","--out",o]
+    t1=time.time(); rc=subprocess.run(cmd,stdout=open(f"{o}/log.txt","w"),stderr=subprocess.STDOUT).returncode
+    if rc!=0 or not os.path.exists(f"{o}/hmax.npy"):
+        return hs,dict(method="hot_start_depth_fallback",rc=rc,hot_start_max_m=round(float(np.nanmax(hs)),3))
+    b=np.load(f"{o}/hmax.npy").astype(np.float32)
+    return b,dict(method="zero_rain_run",member=cen,hot_start_max_m=round(float(np.nanmax(hs)),3),baseline_max_m=round(float(np.nanmax(b)),3),
+        baseline_cells_ge_15cm=int((b>=0.15).sum()),wall_s=round(time.time()-t1))
 def cycle(now):
     global TA
     ta=floor15(now) if replay else floor15(now-dt.timedelta(minutes=5)); TA=ta
@@ -107,9 +129,23 @@ def cycle(now):
     if not ok: log("all members failed",runinfo); wj(f"{cyc}/status.json",dict(error="all members failed",members=runinfo)); return None
     Dm=alerts.Domain(a.inputs); members={}
     for r in ok: members[r["member"]]=(np.load(f"{cyc}/{r['member']}/hmax.npy").astype(np.float32),np.load(f"{cyc}/{r['member']}/tfirst10_min.npy").astype(np.float32))
+    try: baseline,baseinfo=zero_rain_baseline(cyc,ok,ta)
+    except Exception as e: log("zero-rain baseline failed",repr(e)); baseline,baseinfo=None,dict(method="failed",error=str(e))
+    gmembers={m:(alerts.excess_depth(h,baseline),tf) for m,(h,tf) in members.items()}
     reps=obs.reports(now,replay=replay,since=T0-dt.timedelta(hours=1)); led=rj(f"{EV}/ledger.json",{})
-    seg=min(utc(r["seg_start"]) for r in ok); led=alerts.score_reports(Dm,members,T0,reps,led,seg); wj(f"{EV}/ledger.json",led)
-    w,hits,n=alerts.weights_from(led,[r["member"] for r in ok]); al=alerts.build(Dm,members,w,T0,ta,a.horizon,reps)
+    seg=min(utc(r["seg_start"]) for r in ok); led=alerts.score_reports(Dm,gmembers,T0,reps,led,seg); wj(f"{EV}/ledger.json",led)
+    w,hits,n=alerts.weights_from(led,[r["member"] for r in ok]); al_raw=alerts.build(Dm,members,w,T0,ta,a.horizon,reps)
+    al_ex=alerts.build(Dm,gmembers,w,T0,ta,a.horizon,reps)
+    rain_cum=np.concatenate([ob,fc*nud]).astype(np.float32).sum(0)/4
+    al,supp=alerts.guard(Dm,al_ex,members,baseline,rain_cum)
+    ex_ids={x["id"] for x in al_ex}
+    artifact=[dict(x,suppressed_reason="model artifact: zero-rain baseline already above alert depth") for x in al_raw if x["id"] not in ex_ids]
+    supp=artifact+supp
+    guard_info=dict(baseline=baseinfo,rain_min_mm=alerts.RAIN_MIN_MM,rain_radius_km=round(alerts.RAIN_RADIUS_CELLS*1.0,1),
+        alerts_before_guard=len(al_raw),alerts_after_guard=len(al),artifact_suppressed=len(artifact),
+        low_rain_suppressed=sum(1 for x in supp if x.get("suppressed_reason","").startswith("insufficient")),
+        suppressed=[dict(id=x["id"],name=x["name"],lat=x["lat"],lon=x["lon"],max_depth_m=x["max_depth_m"],storm_excess_m=x.get("storm_excess_m"),baseline_m=x.get("baseline_m"),contributing_rain_mm=x.get("contributing_rain_mm"),reason=x.get("suppressed_reason")) for x in supp])
+    log(f"alert guard: raw {len(al_raw)} -> kept {len(al)}; artifact {len(artifact)}, low rain {guard_info['low_rain_suppressed']}; baseline {baseinfo.get('method')}")
     try: nudn=gauge_compare(cyc,now,ta)
     except Exception as e: log("gauge compare failed",repr(e)); nudn=dict(error=str(e))
     fwA=[x for x in al if x["kind"]=="freeway"]; up=[x for x in al if not x["already_wet"] and x["probability"]>=0.5]
@@ -117,9 +153,9 @@ def cycle(now):
         rain=dict(observed_mm_basin_mean=round(obs_mm,1),observed_last6h_mm=round(last6,1),forecast_mm=round(fc_mm,1),hrrr_init_utc=iso(init) if init else None,hrrr_fh=fh,forecast_scale=nud,hrrr_bias=round(bias,3),obs_sources=sorted(set(src))),
         members=runinfo,weights=w,report_hits=hits,reports_scored=n,nudging=nudn,
         counts=dict(alerts=len(al),freeway=len(fwA),freeway_upcoming_p50=sum(1 for x in fwA if not x["already_wet"] and x["probability"]>=0.5),upcoming_p50=len(up)),
-        wall_s=round(time.time()-t1))
+        wall_s=round(time.time()-t1),alert_guard=guard_info)
     wj(f"{cyc}/alerts.json",dict(cycle_utc=iso(ta),alerts=al)); wj(f"{cyc}/status.json",status)
-    wj(f"{LIVE}/latest_alerts.json",dict(event=a.event,cycle_utc=iso(ta),cycle_local=pt(ta),generated_utc=status["generated_utc"],weights=w,alerts=al))
+    wj(f"{LIVE}/latest_alerts.json",dict(event=a.event,cycle_utc=iso(ta),cycle_local=pt(ta),generated_utc=status["generated_utc"],weights=w,alerts=al,alert_guard=guard_info))
     wj(f"{LIVE}/latest_status.json",status)
     try: public_bundle(cyc,status,al,Dm,members[CENTRAL][0] if CENTRAL in members else next(iter(members.values()))[0])
     except Exception as e: log("public bundle failed",repr(e))

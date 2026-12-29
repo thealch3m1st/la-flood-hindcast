@@ -38,17 +38,18 @@ def digest(al):
     key = sorted([a["id"], round(a["probability"], 2), bucket(a["expected_time_utc"]), sorted(a["flagged_by"]), round(a["max_depth_m"] * 4) / 4] for a in al)
     return hashlib.sha256(json.dumps(key, separators=(",", ":")).encode()).hexdigest()[:16]
 def feed(st, chk, active, prev_seq):
-    al = []; cyc = None
+    al = []; cyc = None; guard = None
     if active and not st.get("stopping_only"):
         L = rj(f"{LIVE}/latest_alerts.json", {}); S = rj(f"{LIVE}/latest_status.json", {})
         if L.get("event") == st.get("event"):
-            cyc = S
+            cyc = S; guard = L.get("alert_guard")
             for a in L.get("alerts", []):
                 rid = a["id"]; road = rid.split(" @ ")[0][3:] if rid.startswith("fw:") else None
                 al.append(dict(id=rid, place=a["name"], road=road, kind="freeway" if a["kind"] == "freeway" else "street", flood_control_basin=a["kind"] == "basin",
                     lat=a["lat"], lon=a["lon"], probability=a["probability"], max_depth_m=a["max_depth_m"], flooded_area_ha=a["area_ha"],
                     expected_time_utc=a["first_10cm_utc"], expected_time_local=a["first_10cm_local"], lead_min=a["lead_min"], already_wet=a["already_wet"],
-                    flagged_by=sorted(a.get("members", {}).keys()), confirmed_reports=len(a.get("confirmed_by", []))))
+                    flagged_by=sorted(a.get("members", {}).keys()), confirmed_reports=len(a.get("confirmed_by", [])),
+                    **{k: a[k] for k in ("storm_excess_m", "baseline_m", "contributing_rain_mm", "local_rain_mm") if k in a}))
     total = len(al); k_ = lambda a: (a["already_wet"], -a["probability"], a["lead_min"], -a["max_depth_m"])  # upcoming first
     al = sorted([a for a in al if a["kind"] == "freeway"], key=k_)[:100] + sorted([a for a in al if a["kind"] != "freeway"], key=k_)[:50]; al.sort(key=k_)
     gen = now(); stale = gen + dt.timedelta(hours=1.6 if active else HEARTBEAT_H + 0.6)
@@ -60,6 +61,9 @@ def feed(st, chk, active, prev_seq):
         member_weights=(cyc or {}).get("weights"), members=LEGEND, alert_count=total, alerts_listed=len(al),
         counts=dict(freeway=sum(a["kind"] == "freeway" for a in al), street=sum(a["kind"] == "street" for a in al), upcoming=sum(not a["already_wet"] for a in al)),
         alert_digest=digest(al), alerts=al,
+        alert_guard=None if not guard else dict(baseline=(guard.get("baseline") or {}).get("method"), rain_min_mm=guard.get("rain_min_mm"),
+            alerts_before_guard=guard.get("alerts_before_guard"), artifact_suppressed=guard.get("artifact_suppressed"),
+            low_rain_suppressed=guard.get("low_rain_suppressed"), suppressed=guard.get("suppressed", [])[:50]),
         note="Experimental research model output, not an official warning. Depth is the model's expected peak; expected_time is when water is first expected above 10 cm; lead_min is minutes from the cycle time.")
     return f
 def publish(f, with_bundle):
