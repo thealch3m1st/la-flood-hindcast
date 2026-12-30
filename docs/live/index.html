@@ -21,7 +21,8 @@ L.tileLayer('https://{s}.basemap.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{att
 const lead=m=>m<=0?'now':(m<60?m+' min':(m/60).toFixed(1)+' h');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SV={keep:'keep',watch:'watch',suspect:'suspect',unevaluated:'not checked'};
-const sv=a=>{const s=a&&a.sanity;return s&&SV[s.verdict]?s:null};
+const sv=a=>{const s=a&&a.sanity;return s&&SV[s.verdict]?{verdict:s.verdict,reasons:Array.isArray(s.reasons)?s.reasons.map(String):[]}:null};
+const num=x=>Number.isFinite(+x)?+x:0;
 const svBadge=a=>{const s=sv(a);return s?`<span class="sv sv-${s.verdict}" title="${esc((s.reasons||[]).join('; '))}">${SV[s.verdict]}</span>`:''};
 const svText=a=>{const s=sv(a);if(!s)return '';const why=(s.reasons||[]).map(esc).join('; ');return `<br>sanity: <b>${SV[s.verdict]}</b>${why?' &middot; '+why:''}<br><span class="muted">advisory label only; the alert is still listed</span>`};
 const row=a=>`<tr><td class="${a.kind=='freeway'?'fw':''}">${a.name}</td><td>${a.already_wet?'wet now':'in '+lead(a.lead_min)}<br><span class="muted">${a.first_10cm_local}</span></td><td>${Math.round(a.probability*100)}%</td><td>${a.max_depth_m.toFixed(2)} m</td><td>${a.confirmed_by.length?'reported':''}</td><td>${svBadge(a)}${sv(a)&&(sv(a).reasons||[]).length?'<br><span class="muted">'+sv(a).reasons.map(esc).join('; ')+'</span>':''}</td></tr>`;
@@ -32,11 +33,12 @@ Promise.all([fetch('data/status.json').then(r=>r.json()),fetch('data/alerts.json
   document.getElementById('sum').innerHTML=`<p>Rain so far ${s.rain.observed_mm_basin_mean} mm (basin mean), next ${s.horizon_h} h HRRR ${s.rain.forecast_mm} mm${s.rain.forecast_scale!=1?' x'+s.rain.forecast_scale+' (gauge nudge)':''}.</p><p>Ensemble weights from ${s.reports_scored} reports so far: ${w}</p>`;
   if(s.maxdepth) L.imageOverlay('data/'+s.maxdepth.url,s.maxdepth.bounds,{opacity:.85}).addTo(map);
   const ss=al.sanity_summary;
-  document.getElementById('sanleg').innerHTML=ss&&ss.status=='ok'?`<b>Sanity labels</b> (advisory, no alert hidden): <span class="sv sv-keep">keep</span> ${ss.keep} no check fired &middot; <span class="sv sv-watch">watch</span> ${ss.watch} one check fired (dashed ring) &middot; <span class="sv sv-suspect">suspect</span> ${ss.suspect} two or more checks fired (dotted thick ring)${ss.unevaluated?' &middot; <span class="sv sv-unevaluated">not checked</span> '+ss.unevaluated:''}`:'';
-  const fw=al.alerts.filter(a=>a.kind=='freeway'), st=al.alerts.filter(a=>a.kind!='freeway').slice(0,60);
+  document.getElementById('sanleg').innerHTML=ss&&ss.status=='ok'?`<b>Sanity labels</b> (advisory, no alert hidden): <span class="sv sv-keep">keep</span> ${num(ss.keep)} no evidence category counted against it &middot; <span class="sv sv-watch">watch</span> ${num(ss.watch)} one evidence category counted (dashed ring) &middot; <span class="sv sv-suspect">suspect</span> ${num(ss.suspect)} two or more independent categories counted (dotted thick ring)${ss.unevaluated?' &middot; <span class="sv sv-unevaluated">not checked</span> '+num(ss.unevaluated):''}`:'';
+  const fw=al.alerts.filter(a=>a.kind=='freeway'), st=al.alerts.filter(a=>a.kind!='freeway');
   document.getElementById('fw').innerHTML=hdr+(fw.map(row).join('')||'<tr><td colspan=6>none</td></tr>');
   document.getElementById('st').innerHTML=hdr+(st.map(row).join('')||'<tr><td colspan=6>none</td></tr>');
   al.alerts.forEach(a=>L.circleMarker([a.lat,a.lon],{radius:a.kind=='freeway'?7:5,color:a.kind=='freeway'?'#b00020':'#1f5fd6',weight:sv(a)&&sv(a).verdict=='suspect'?4:2,dashArray:sv(a)&&sv(a).verdict=='suspect'?'3,3':(sv(a)&&sv(a).verdict=='watch'?'6,3':null),fillOpacity:Math.max(.2,a.probability)})
     .bindPopup(`<b>${a.name}</b><br>${a.already_wet?'wet now':'first 10 cm in '+lead(a.lead_min)} (${a.first_10cm_local})<br>chance ${Math.round(a.probability*100)}%, max ${a.max_depth_m} m${svText(a)}`).addTo(map));
+  if(!(al.sanity_summary&&al.sanity_summary.status=='ok')){let n=+(sessionStorage.getItem('sanReload')||0);if(n<3){sessionStorage.setItem('sanReload',n+1);setTimeout(()=>location.reload(),120000)}}
 }).catch(e=>{document.getElementById('cyc').textContent='no live cycle published yet'});
 </script></body></html>
